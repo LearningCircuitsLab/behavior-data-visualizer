@@ -44,10 +44,10 @@ behavior-explorer
 ```
 
 (or `python behavior_data_visualizer/main.py`), then open
-<http://127.0.0.1:8050>; `--port` to use another port. The data folder is the one of
-lecilab-behavior-analysis (the `LECILAB_DATA_PATH` environment variable, or
-the folder of the computer). To try it on the small sample dataset of the
-tests:
+<http://127.0.0.1:8050>; `--port` to use another port. Each data folder (on
+the cluster, `/storage/training_village` and `/archive/training_village`) gets
+its own list of projects; see the documentation. To try it on the small sample
+dataset of the tests:
 
 ```bash
 LECILAB_DATA_PATH=tests/data/sample_data python behavior_data_visualizer/main.py

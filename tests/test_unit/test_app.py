@@ -22,23 +22,47 @@ def callback(app, output):
     return next(v["callback"].__wrapped__ for k, v in app.callback_map.items() if output in k)
 
 
+SAMPLE = str(SAMPLE_DATA.resolve())
+
+
+def selected(project):
+    """The selected project in the sample data folder (as the dropdowns store it)."""
+    return {"root": SAMPLE, "project": project}
+
+
+def project_dropdowns(app):
+    """The project dropdowns of the layout, in order (one per data folder)."""
+    found = []
+
+    def walk(component):
+        if isinstance(getattr(component, "id", None), dict) and component.id.get("type") == "projects-dropdown":
+            found.append(component)
+        children = getattr(component, "children", None)
+        for child in children if isinstance(children, (list, tuple)) else [children]:
+            if child is not None and hasattr(child, "to_plotly_json"):
+                walk(child)
+
+    walk(app.layout)
+    return found
+
+
 def test_app_lists_projects(app):
-    dropdown = app.layout["projects-dropdown"]
+    (dropdown,) = project_dropdowns(app)
     assert [o["value"] for o in dropdown.options] == data.get_list_of_projects()
 
 
 def test_mice_of_project(app):
-    options, value = callback(app, "single-mouse-dropdown.options")("visual_and_COT_data")
+    options, value = callback(app, "single-mouse-dropdown.options")(selected("visual_and_COT_data"))
     assert options == [{"label": "ACV008", "value": "ACV008"}] and value is None
     assert callback(app, "single-mouse-dropdown.options")(None) == ([], None)
 
 
 def test_load_mouse(app):
-    loaded, status = callback(app, "mouse-data-loaded.data")(*VISUAL_COT)
-    assert loaded == {"project": VISUAL_COT[0], "mouse": VISUAL_COT[1]}
+    loaded, status = callback(app, "mouse-data-loaded.data")(selected(VISUAL_COT[0]), VISUAL_COT[1])
+    assert loaded == {"root": SAMPLE, "project": VISUAL_COT[0], "mouse": VISUAL_COT[1]}
     assert status == "2500 trials in 4 days"
-    assert callback(app, "mouse-data-loaded.data")(VISUAL_COT[0], None) == (None, "")
-    assert callback(app, "mouse-data-loaded.data")(VISUAL_COT[0], "nobody") == (None, "No trials")
+    assert callback(app, "mouse-data-loaded.data")(selected(VISUAL_COT[0]), None) == (None, "")
+    assert callback(app, "mouse-data-loaded.data")(selected(VISUAL_COT[0]), "nobody") == (None, "No trials")
 
 
 def test_day_view(app):
@@ -57,7 +81,8 @@ def test_day_view(app):
 
 def test_video_not_found(app):
     click = {"points": [{"customdata": ["ACV008", "TwoAFC", "2025-06-02 10:00:00", 3]}]}
-    message, start = callback(app, "single-mouse-video.children")(click, None, VISUAL_COT[0])
+    loaded = {"root": SAMPLE, "project": VISUAL_COT[0], "mouse": "ACV008"}
+    message, start = callback(app, "single-mouse-video.children")(click, None, loaded)
     assert "No video of this session" in message.children
     assert start is dash.no_update
 
@@ -88,8 +113,9 @@ def test_video_is_served_from_the_data_folder(data_with_video):
     df, session_date, trial, video = data_with_video
     app = main.app_builder()
     click = {"points": [{"customdata": ["ACV008", "TwoAFC", session_date, trial]}]}
-    player, start = callback(app, "single-mouse-video.children")(click, None, VISUAL_COT[0])
-    assert player.src == f"/videos/{VISUAL_COT[0]}/ACV008/{video.name}"
+    loaded = {"root": str(video.parents[3]), "project": VISUAL_COT[0], "mouse": "ACV008"}
+    player, start = callback(app, "single-mouse-video.children")(click, None, loaded)
+    assert player.src == f"/videos/0/{VISUAL_COT[0]}/ACV008/{video.name}"
     assert start == {"time": data.seconds_of_trial(df, session_date, trial)}
     client = app.server.test_client()
     response = client.get(player.src)
@@ -104,12 +130,13 @@ def test_only_videos_of_the_data_folder_are_served(data_with_video):
     client = main.app_builder().server.test_client()
     video = data_with_video[3]
     for url in (
-        f"/videos/not_a_project/ACV008/{video.name}",
-        f"/videos/{VISUAL_COT[0]}/nobody/{video.name}",
-        f"/videos/{VISUAL_COT[0]}/ACV008/missing.mp4",
-        f"/videos/{VISUAL_COT[0]}/..%2Fsessions/ACV008.csv.gz",
-        "/videos/../sessions/ACV008/ACV008.csv.gz",
-        f"/videos/{VISUAL_COT[0]}/ACV008/..%2F..%2Fsessions%2FACV008%2FACV008.csv.gz",
+        f"/videos/0/not_a_project/ACV008/{video.name}",
+        f"/videos/0/{VISUAL_COT[0]}/nobody/{video.name}",
+        f"/videos/0/{VISUAL_COT[0]}/ACV008/missing.mp4",
+        f"/videos/0/{VISUAL_COT[0]}/..%2Fsessions/ACV008.csv.gz",
+        "/videos/0/../sessions/ACV008/ACV008.csv.gz",
+        f"/videos/0/{VISUAL_COT[0]}/ACV008/..%2F..%2Fsessions%2FACV008%2FACV008.csv.gz",
+        f"/videos/7/{VISUAL_COT[0]}/ACV008/{video.name}",  # not a data folder
     ):
         response = client.get(url)
         # not found, or (an address that is not a video) the page of the dashboard
@@ -166,8 +193,8 @@ def test_status_page(app, visual_cot):
     text = response.get_data(as_text=True)
     assert response.status_code == 200 and response.mimetype == "text/plain"
     assert text.startswith("Behavior Explorer\ncode: ")
-    assert f"data folder: {SAMPLE_DATA}" in text
-    assert "('visual_and_COT_data', 'ACV008'): " in text  # the mouse in memory
+    assert f"data folders: {SAMPLE}" in text
+    assert f"('{SAMPLE}', 'visual_and_COT_data', 'ACV008'): " in text  # the mouse in memory
 
 
 def test_main_serves_with_waitress(monkeypatch, capsys):

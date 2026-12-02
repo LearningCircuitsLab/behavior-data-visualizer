@@ -138,7 +138,7 @@ def test_clicking_the_matrix_selects_the_day(app, monkeypatch):
 def test_settings_that_cannot_be_read(app, monkeypatch):
     """e.g. lecilab updated after the dashboard started: the matrix without settings, and why."""
 
-    def missing(project, mouse):
+    def missing(project, mouse, root=None):
         raise ModuleNotFoundError("No module named 'lecilab_behavior_analysis.io.settings'")
 
     monkeypatch.setattr(data, "load_session_settings", missing)

@@ -53,6 +53,13 @@ REPORT_LOCK = threading.Lock()
 ROW = {"display": "flex", "flex-direction": "row", "gap": "8px", "align-items": "flex-start"}
 SMALL_TEXT = {"margin-top": "8px", "font-size": "11px", "color": "grey", "word-break": "break-all"}
 BUTTON = {"margin-right": "8px", "padding": "6px 12px", "cursor": "pointer"}
+LOCATION_TITLE = {
+    "font-size": "11px",
+    "font-weight": "bold",
+    "color": "#444",
+    "margin": "8px 0 2px 0",
+    "word-break": "break-all",
+}
 SETTINGS_TEXT_ROW = {"display": "flex", "flex-wrap": "wrap", "gap": "16px", "align-items": "flex-start"}
 SETTINGS_TEXT = {"font-size": "11px", "margin": 0, "max-height": "420px", "overflow": "auto"}
 # settings shown above the matrix when a mouse is chosen (those it has)
@@ -67,9 +74,8 @@ DEFAULT_SETTINGS = (
 
 
 def app_builder():
-    # get the list of the projects
-    projects_list = data.get_list_of_projects()
-    data_path = data.get_data_path()
+    # the data folders (e.g. /storage and /archive), each with its projects
+    locations = data.get_data_locations()
 
     app = dash.Dash(__name__, title="Behavior Explorer")
 
@@ -79,9 +85,13 @@ def app_builder():
 
     # the videos are sent from the data folder (nothing is written, so any
     # user who can read the data can watch them)
-    @app.server.route("/videos/<project>/<mouse>/<filename>")
-    def serve_video(project, mouse, filename):
-        folder = data.video_folder(project, mouse)
+    # /videos/<number of the data folder>/<project>/<mouse>/<file>
+    @app.server.route("/videos/<int:location>/<project>/<mouse>/<filename>")
+    def serve_video(location, project, mouse, filename):
+        current = data.get_data_locations()
+        if location >= len(current):
+            abort(404)
+        folder = data.video_folder(project, mouse, current[location])
         if folder is None:
             abort(404)
         return send_from_directory(folder, filename)
@@ -117,6 +127,7 @@ def app_builder():
         [
             dcc.Store(id="video-start-time"),  # Declare globally in layout
             dcc.Store(id="mouse-data-loaded"),
+            dcc.Store(id="selected-project"),
             dcc.Store(id="selected-day"),
             dcc.Tabs(
                 [
@@ -136,29 +147,15 @@ def app_builder():
                                 [
                                     html.Div(
                                         [
-                                            dcc.Dropdown(
-                                                id="projects-dropdown",
-                                                options=[{"label": p, "value": p} for p in projects_list],
-                                                value=None,
-                                                placeholder="Project",
-                                            ),
+                                            *project_pickers(locations),
+                                            html.Div("Mouse", style=LOCATION_TITLE),
                                             dcc.Dropdown(
                                                 id="single-mouse-dropdown",
                                                 options=[],
                                                 value=None,
                                                 placeholder="Mouse",
-                                                style={"margin-top": "8px"},
                                             ),
                                             dcc.Loading(html.Div(id="load-status", style={"margin-top": "8px"})),
-                                            html.Div(
-                                                f"Data: {data_path}" if data_path else "No data folder found",
-                                                style={
-                                                    "margin-top": "8px",
-                                                    "font-size": "11px",
-                                                    "color": "grey",
-                                                    "word-break": "break-all",
-                                                },
-                                            ),
                                         ],
                                         style={"width": "12%", "min-width": "150px", "flex-shrink": "0"},
                                     ),
@@ -260,35 +257,48 @@ def app_builder():
     #     fig = px.line(tdf, x='total_trial', y='performance_w', color='mouse_name')
     #     return fig
 
+    # a project chosen in the dropdown of one data folder: the others are cleared
+    @app.callback(
+        dash.Output("selected-project", "data"),
+        dash.Output({"type": "projects-dropdown", "index": dash.ALL}, "value"),
+        dash.Input({"type": "projects-dropdown", "index": dash.ALL}, "value"),
+        prevent_initial_call=True,
+    )
+    def choose_project(values):
+        return chosen_project(triggered_id(), values, locations)
+
     # the mice of the selected project
     @app.callback(
         dash.Output("single-mouse-dropdown", "options"),
         dash.Output("single-mouse-dropdown", "value"),
-        dash.Input("projects-dropdown", "value"),
+        dash.Input("selected-project", "data"),
     )
-    def update_mice_options(selected_project):
-        mice = data.get_list_of_mice(selected_project)
+    def update_mice_options(selected):
+        if not selected:
+            return [], None
+        mice = data.get_list_of_mice(selected["project"], selected["root"])
         return [{"label": mouse, "value": mouse} for mouse in mice], None
 
     # read the trials of the selected mouse (kept in memory, see data.py)
     @app.callback(
         dash.Output("mouse-data-loaded", "data"),
         dash.Output("load-status", "children"),
-        dash.Input("projects-dropdown", "value"),
+        dash.Input("selected-project", "data"),
         dash.Input("single-mouse-dropdown", "value"),
     )
-    def update_mouse_data(selected_project, selected_mouse):
-        if selected_project is None or selected_mouse is None:
+    def update_mouse_data(selected, selected_mouse):
+        if not selected or selected_mouse is None:
             return None, ""
+        selected_project, root = selected["project"], selected["root"]
         try:
-            df = data.load_mouse_data(selected_project, selected_mouse)
+            df = data.load_mouse_data(selected_project, selected_mouse, root)
         except Exception as error:
             return None, f"Could not read the trials: {type(error).__name__}: {error}"
         if df.empty:
             return None, "No trials"
         days = data.trials_per_day(df)
         return (
-            {"project": selected_project, "mouse": selected_mouse},
+            {"root": root, "project": selected_project, "mouse": selected_mouse},
             f"{len(df)} trials in {len(days)} days",
         )
 
@@ -302,7 +312,7 @@ def app_builder():
     def update_selected_day(loaded, click_data, matrix_click=None):
         if not loaded:
             return None
-        df = data.load_mouse_data(loaded["project"], loaded["mouse"])
+        df = data.load_mouse_data(*mouse_of(loaded))
         source = triggered_id()
         if source in ("reactive-calendar", "settings-matrix"):
             clicked = click_data if source == "reactive-calendar" else matrix_click
@@ -346,7 +356,7 @@ def app_builder():
             raise PreventUpdate  # hidden: nothing to draw
         if not loaded:
             return figures.empty_figure("Choose a project and a mouse"), None
-        df = data.load_mouse_data(loaded["project"], loaded["mouse"])
+        df = data.load_mouse_data(*mouse_of(loaded))
         table, problem = read_session_settings(loaded)
         figure = figures.training_matrix_figure(df, table, list(names or []), day)
         if problem:  # the matrix without settings, and why
@@ -376,7 +386,7 @@ def app_builder():
                 "Session report",
                 "Training history",
             )
-        df = data.load_mouse_data(loaded["project"], loaded["mouse"])
+        df = data.load_mouse_data(*mouse_of(loaded))
         day_df = data.day_trials(df, day)
         return (
             figures.calendar_figure(data.trials_per_day(df), selected=day),
@@ -406,37 +416,37 @@ def app_builder():
         zoom = figures.zoom_range(trials_relayout if source == "trial-by-trial" else performance_relayout)
         if zoom is None or not loaded or not day:
             raise PreventUpdate
-        return zoom_outputs(
-            source, zoom, data.day_trials(data.load_mouse_data(loaded["project"], loaded["mouse"]), day)
-        )
+        return zoom_outputs(source, zoom, data.day_trials(data.load_mouse_data(*mouse_of(loaded)), day))
 
     @app.callback(
         dash.Output("single-mouse-video", "children"),
         dash.Output("video-start-time", "data", allow_duplicate=True),
         dash.Input("single-mouse-performance", "clickData"),
         dash.Input("trial-by-trial", "clickData"),
-        dash.State("projects-dropdown", "value"),
+        dash.State("mouse-data-loaded", "data"),
         prevent_initial_call=True,
     )
-    def update_single_mouse_video(performance_click, trial_click, project_name):
+    def update_single_mouse_video(performance_click, trial_click, loaded):
         # the trial clicked in either figure (both give the same customdata)
         click_data = trial_click if triggered_id() == "trial-by-trial" else performance_click
-        if click_data is None:
+        if click_data is None or not loaded:
             raise PreventUpdate
+        project_name, root = loaded["project"], loaded.get("root")
 
         try:
             subject, task, session_date, trial = click_data["points"][0]["customdata"]
-            video_path = data.video_path(project_name, subject, task, session_date)
+            video_path = data.video_path(project_name, subject, task, session_date, root)
         except (KeyError, TypeError, ValueError):
             return html.Div("Invalid click data"), dash.no_update
 
         if video_path is None or not video_path.exists():
             return html.Div(f"No video of this session: {video_path}"), dash.no_update
 
-        start_time = data.seconds_of_trial(data.load_mouse_data(project_name, subject), session_date, trial)
+        start_time = data.seconds_of_trial(data.load_mouse_data(project_name, subject, root), session_date, trial)
+        location = video_location(root)
         video_component = html.Video(
             id="video-player",
-            src=f"/videos/{project_name}/{subject}/{video_path.name}",
+            src=f"/videos/{location}/{project_name}/{subject}/{video_path.name}",
             controls=True,
             autoPlay=True,
             muted=True,
@@ -456,7 +466,7 @@ def app_builder():
     def show_session_report(n_clicks, day, loaded):
         if dash.ctx.triggered_id != "session-report-button" or not loaded or not day:
             return None
-        df = data.load_mouse_data(loaded["project"], loaded["mouse"])
+        df = data.load_mouse_data(*mouse_of(loaded))
         return report_image(
             f"{loaded['mouse']}: session report of {day}",
             "session_summary_figure",
@@ -476,9 +486,9 @@ def app_builder():
     def show_training_history(n_clicks, day, loaded):
         if dash.ctx.triggered_id != "training-history-button" or not loaded or not day:
             return None
-        df = data.load_mouse_data(loaded["project"], loaded["mouse"])
+        df = data.load_mouse_data(*mouse_of(loaded))
         try:
-            events = data.load_events(loaded["project"])
+            events = data.load_events(loaded["project"], loaded.get("root"))
         except Exception:
             events = None
         return report_image(
@@ -557,6 +567,54 @@ def zoom_outputs(source, zoom, day_df):
     return patches["single-mouse-performance"], patches["trial-by-trial"], psychometric
 
 
+def project_pickers(locations) -> list:
+    """A project dropdown per data folder, with its path as title."""
+    if not locations:
+        return [html.Div("No data folder found", style=SMALL_TEXT)]
+    pickers = []
+    for index, location in enumerate(locations):
+        projects = data.get_list_of_projects(location)
+        pickers += [
+            html.Div(f"Projects in {location}", style=LOCATION_TITLE),
+            dcc.Dropdown(
+                id={"type": "projects-dropdown", "index": index},
+                options=[{"label": p, "value": p} for p in projects],
+                value=None,
+                placeholder=f"Project ({len(projects)})",
+            ),
+        ]
+    return pickers
+
+
+def chosen_project(trigger, values, locations) -> tuple:
+    """
+    The project chosen in the dropdown of one data folder ({"root", "project"},
+    None if it was cleared) and the new values of every dropdown (the others
+    cleared, so that only one project is selected).
+    """
+    if not trigger or not isinstance(trigger, dict):
+        raise PreventUpdate
+    index = trigger["index"]
+    project = values[index]
+    new_values = [value if i == index else None for i, value in enumerate(values)]
+    selected = {"root": str(locations[index]), "project": project} if project else None
+    return selected, new_values
+
+
+def mouse_of(loaded: dict) -> tuple:
+    """(project, mouse, data folder) of the selected mouse, for the functions of data.py."""
+    return loaded["project"], loaded["mouse"], loaded.get("root")
+
+
+def video_location(root) -> int:
+    """Number of the data folder of root in the addresses of the videos (/videos/<number>/...)."""
+    from pathlib import Path as _Path
+
+    locations = data.get_data_locations()
+    resolved = _Path(root).resolve() if root else (locations[0] if locations else None)
+    return locations.index(resolved) if resolved in locations else 0
+
+
 def read_session_settings(loaded: dict) -> tuple:
     """
     The settings of the sessions of the mouse (data.load_session_settings)
@@ -564,7 +622,7 @@ def read_session_settings(loaded: dict) -> tuple:
     dashboard keeps working without them.
     """
     try:
-        return data.load_session_settings(loaded["project"], loaded["mouse"]), None
+        return data.load_session_settings(*mouse_of(loaded)), None
     except Exception as error:
         hint = ""
         if isinstance(error, ImportError):
@@ -674,7 +732,7 @@ def status_text() -> str:
         f"code folder: {CODE_FOLDER}",
         f"python: {sys.executable}",
         f"running since: {STARTED:%Y-%m-%d %H:%M}",
-        f"data folder: {data.get_data_path()}",
+        f"data folders: {', '.join(str(location) for location in data.get_data_locations()) or 'none'}",
         f"trials in memory: {data.MICE.total_bytes() / 1e9:.1f} of {data.CACHE_GB:g} GB",
         *[f"  {line}" for line in data.MICE.summary()],
     ]

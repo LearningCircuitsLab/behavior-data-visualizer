@@ -1,11 +1,15 @@
 """
 Reading the data of the Training Village projects for the dashboard.
 
-The data folder has one folder per project, with the trials of each subject
+A data folder has one folder per project, with the trials of each subject
 in <project>/sessions/<subject>/<subject>.csv (or .csv.gz), the logs of
 each setup in <project>/<setup>/ and the videos in
 <project>/videos/<subject>/. It is read with lecilab_behavior_analysis, as
 the daily reports (village-report-generator) do.
+
+There can be several data folders (e.g. /storage and /archive on the
+cluster, with the same structure): see get_data_locations. The functions
+take the folder of the project (root); without it, the first data folder.
 
 The trials of the last subjects opened are kept in memory, shared by everyone
 using the dashboard (up to CACHE_GB, see cache.py), and read again when their
@@ -14,7 +18,7 @@ file changes.
 
 import os
 from pathlib import Path
-from typing import List, Optional
+from typing import List, Optional, Union
 
 import pandas as pd
 from lecilab_behavior_analysis.io.loading import load_project_logs, load_project_trials
@@ -22,10 +26,12 @@ from lecilab_behavior_analysis.io.server import get_outpath
 
 from behavior_data_visualizer.cache import SharedCache
 
-# folders tried, in order, when the one of lecilab_behavior_analysis (the
-# LECILAB_DATA_PATH environment variable or the folder of this computer)
-# does not exist
+# data folders, after the one of lecilab_behavior_analysis (the
+# LECILAB_DATA_PATH environment variable or the folder of this computer):
+# those that exist are used. The BDV_DATA_PATHS environment variable (folders
+# separated by ":") replaces this list.
 FALLBACK_DATA_PATHS = ("/storage/training_village", "/archive/training_village")
+DATA_PATHS_VARIABLE = "BDV_DATA_PATHS"
 
 # memory for the trials kept in memory (all users together), in GB: the
 # BDV_CACHE_GB environment variable, or 4
@@ -38,24 +44,49 @@ SETTINGS = SharedCache(int(5e8), name="settings")  # the settings of the session
 PERFORMANCE_WINDOW = 50
 
 
+def get_data_locations() -> List[Path]:
+    """
+    The data folders, in order, without repeats: the folders of BDV_DATA_PATHS
+    if it is set, otherwise the one of lecilab_behavior_analysis and then
+    FALLBACK_DATA_PATHS. Only those that exist.
+    """
+    variable = os.environ.get(DATA_PATHS_VARIABLE)
+    candidates = variable.split(os.pathsep) if variable else [get_outpath(), *FALLBACK_DATA_PATHS]
+    locations: List[Path] = []
+    for candidate in candidates:
+        if candidate and Path(candidate).is_dir():
+            path = Path(candidate).resolve()
+            if path not in locations:
+                locations.append(path)
+    return locations
+
+
 def get_data_path() -> Optional[Path]:
-    """Folder with the data of every project, or None if there is none."""
-    for path in (get_outpath(), *FALLBACK_DATA_PATHS):
-        if path and Path(path).is_dir():
-            return Path(path)
-    return None
+    """The first data folder, or None if there is none."""
+    locations = get_data_locations()
+    return locations[0] if locations else None
 
 
-def get_list_of_projects() -> List[str]:
-    """Projects of the data folder: its folders with a sessions folder."""
-    root = get_data_path()
-    if root is None:
+def _root(root: Optional[Union[str, Path]]) -> Optional[Path]:
+    """The data folder to use: root, or the first data folder."""
+    return Path(root) if root is not None else get_data_path()
+
+
+def is_data_location(root: Union[str, Path]) -> bool:
+    """Whether root is one of the data folders (only those are read and served)."""
+    return Path(root).resolve() in get_data_locations()
+
+
+def get_list_of_projects(root: Optional[Union[str, Path]] = None) -> List[str]:
+    """Projects of a data folder: its folders with a sessions folder."""
+    root = _root(root)
+    if root is None or not root.is_dir():
         return []
     return sorted(p.name for p in root.iterdir() if (p / "sessions").is_dir())
 
 
-def get_list_of_mice(project_name: str) -> List[str]:
-    root = get_data_path()
+def get_list_of_mice(project_name: str, root: Optional[Union[str, Path]] = None) -> List[str]:
+    root = _root(root)
     if root is None or not project_name:
         return []
     sessions = root / project_name / "sessions"
@@ -64,9 +95,9 @@ def get_list_of_mice(project_name: str) -> List[str]:
     return sorted(p.name for p in sessions.iterdir() if p.is_dir())
 
 
-def trials_file(project_name: str, mouse_name: str) -> Optional[Path]:
+def trials_file(project_name: str, mouse_name: str, root: Optional[Union[str, Path]] = None) -> Optional[Path]:
     """<subject>.csv of a subject, or <subject>.csv.gz if there is no .csv."""
-    root = get_data_path()
+    root = _root(root)
     if root is None:
         return None
     path = root / project_name / "sessions" / mouse_name / f"{mouse_name}.csv"
@@ -80,27 +111,27 @@ def _modified(path: Optional[Path]) -> float:
     return path.stat().st_mtime if path is not None and path.exists() else 0.0
 
 
-def load_mouse_data(project_name: str, mouse_name: str) -> pd.DataFrame:
+def load_mouse_data(project_name: str, mouse_name: str, root: Optional[Union[str, Path]] = None) -> pd.DataFrame:
     """
     Trials of a subject, prepared for analysis (preprocessing.prepare, with
     year_month_day, total_trial...), and its performance through trials
     (performance_w). Empty if there are none. Do not modify it: it is shared
     by every callback (copy it first).
     """
-    path = trials_file(project_name, mouse_name)
+    root = _root(root)
+    path = trials_file(project_name, mouse_name, root)
     if path is None:
         return pd.DataFrame()
-    root = get_data_path()
     return MICE.get(
-        (project_name, mouse_name),
+        (str(root), project_name, mouse_name),
         _modified(path),
         lambda: load_project_trials(project_name, [mouse_name], root=root, window=PERFORMANCE_WINDOW),
     )
 
 
-def load_events(project_name: str) -> Optional[pd.DataFrame]:
+def load_events(project_name: str, root: Optional[Union[str, Path]] = None) -> Optional[pd.DataFrame]:
     """Events of every setup of a project (None if there are none). Do not modify it."""
-    root = get_data_path()
+    root = _root(root)
     if root is None:
         return None
     folder = root / project_name
@@ -110,20 +141,20 @@ def load_events(project_name: str) -> Optional[pd.DataFrame]:
         events, _, _ = load_project_logs(project_name, root=root)
         return events
 
-    return EVENTS.get(project_name, tuple(_modified(f) for f in files), read)
+    return EVENTS.get((str(root), project_name), tuple(_modified(f) for f in files), read)
 
 
-def summary_files(project_name: str) -> List[Path]:
+def summary_files(project_name: str, root: Optional[Union[str, Path]] = None) -> List[Path]:
     """The sessions_summary.csv of every setup of a project (lecilab_behavior_analysis.io.loading.find_setups)."""
     from lecilab_behavior_analysis.io.loading import find_setups
 
-    root = get_data_path()
+    root = _root(root)
     if root is None:
         return []
     return [root / project_name / setup / "sessions_summary.csv" for setup in find_setups(project_name, root)]
 
 
-def load_session_settings(project_name: str, mouse_name: str) -> pd.DataFrame:
+def load_session_settings(project_name: str, mouse_name: str, root: Optional[Union[str, Path]] = None) -> pd.DataFrame:
     """
     The settings of every session of a mouse: one row per session (date,
     subject, task and one column per setting), read from the sessions
@@ -132,7 +163,8 @@ def load_session_settings(project_name: str, mouse_name: str) -> pd.DataFrame:
     """
     from lecilab_behavior_analysis.io.settings import session_settings_table
 
-    files = [f for f in summary_files(project_name) if f.exists()]
+    root = _root(root)
+    files = [f for f in summary_files(project_name, root) if f.exists()]
 
     def read() -> pd.DataFrame:
         frames = []
@@ -144,7 +176,7 @@ def load_session_settings(project_name: str, mouse_name: str) -> pd.DataFrame:
         summary = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
         return session_settings_table(summary)
 
-    table = SETTINGS.get(project_name, tuple((str(f), _modified(f)) for f in files), read)
+    table = SETTINGS.get((str(root), project_name), tuple((str(f), _modified(f)) for f in files), read)
     if table.empty:
         return table
     return table[table["subject"] == mouse_name].reset_index(drop=True)
@@ -182,26 +214,33 @@ def last_day(df: pd.DataFrame) -> Optional[str]:
     return None if df.empty else str(df["year_month_day"].max())
 
 
-def video_path(project_name: str, mouse_name: str, task: str, session_date: str) -> Optional[Path]:
+def video_path(
+    project_name: str, mouse_name: str, task: str, session_date: str, root: Optional[Union[str, Path]] = None
+) -> Optional[Path]:
     """
     Video of a session: <project>/videos/<subject>/<subject>_<task>_<YYYYMMDD_HHMMSS>.mp4.
     session_date is the date of the session (YYYY-MM-DD HH:MM:SS).
     """
-    root = get_data_path()
+    root = _root(root)
     if root is None:
         return None
     stamp = pd.Timestamp(session_date).strftime("%Y%m%d_%H%M%S")
     return root / project_name / "videos" / mouse_name / f"{mouse_name}_{task}_{stamp}.mp4"
 
 
-def video_folder(project_name: str, mouse_name: str) -> Optional[Path]:
+def video_folder(project_name: str, mouse_name: str, root: Optional[Union[str, Path]] = None) -> Optional[Path]:
     """
     Folder with the videos of a mouse (<project>/videos/<mouse>), or None if
-    the project or the mouse is not one of the data folder (so that only
-    videos of the data folder can be sent).
+    the folder is not a data folder, or the project or the mouse is not one of
+    it (so that only videos of the data folders can be sent).
     """
-    root = get_data_path()
-    if root is None or project_name not in get_list_of_projects() or mouse_name not in get_list_of_mice(project_name):
+    root = _root(root)
+    if (
+        root is None
+        or not is_data_location(root)
+        or project_name not in get_list_of_projects(root)
+        or mouse_name not in get_list_of_mice(project_name, root)
+    ):
         return None
     folder = root / project_name / "videos" / mouse_name
     return folder if folder.is_dir() else None
