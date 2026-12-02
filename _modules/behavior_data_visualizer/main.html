@@ -37,7 +37,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=20349515"></script>
+    <script src="../../_static/documentation_options.js?v=519a9bd4"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -953,14 +953,14 @@
 <div class="viewcode-block" id="project_pickers">
 <a class="viewcode-back" href="../../api_index.html#behavior_data_visualizer.main.project_pickers">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">project_pickers</span><span class="p">(</span><span class="n">locations</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""A project dropdown per data folder, with its path as title."""</span>
+<span class="w">    </span><span class="sd">"""A project dropdown per data folder, titled with its top folder (its full path when hovering)."""</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">locations</span><span class="p">:</span>
         <span class="k">return</span> <span class="p">[</span><span class="n">html</span><span class="o">.</span><span class="n">Div</span><span class="p">(</span><span class="s2">"No data folder found"</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="n">SMALL_TEXT</span><span class="p">)]</span>
     <span class="n">pickers</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">location</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">locations</span><span class="p">):</span>
         <span class="n">projects</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get_list_of_projects</span><span class="p">(</span><span class="n">location</span><span class="p">)</span>
         <span class="n">pickers</span> <span class="o">+=</span> <span class="p">[</span>
-            <span class="n">html</span><span class="o">.</span><span class="n">Div</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Projects in </span><span class="si">{</span><span class="n">location</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="n">LOCATION_TITLE</span><span class="p">),</span>
+            <span class="n">html</span><span class="o">.</span><span class="n">Div</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Projects in </span><span class="si">{</span><span class="n">location_name</span><span class="p">(</span><span class="n">location</span><span class="p">,</span><span class="w"> </span><span class="n">locations</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">location</span><span class="p">),</span> <span class="n">style</span><span class="o">=</span><span class="n">LOCATION_TITLE</span><span class="p">),</span>
             <span class="n">dcc</span><span class="o">.</span><span class="n">Dropdown</span><span class="p">(</span>
                 <span class="nb">id</span><span class="o">=</span><span class="p">{</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"projects-dropdown"</span><span class="p">,</span> <span class="s2">"index"</span><span class="p">:</span> <span class="n">index</span><span class="p">},</span>
                 <span class="n">options</span><span class="o">=</span><span class="p">[{</span><span class="s2">"label"</span><span class="p">:</span> <span class="n">p</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">:</span> <span class="n">p</span><span class="p">}</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">projects</span><span class="p">],</span>
@@ -969,6 +969,19 @@
             <span class="p">),</span>
         <span class="p">]</span>
     <span class="k">return</span> <span class="n">pickers</span></div>
+
+
+
+<div class="viewcode-block" id="location_name">
+<a class="viewcode-back" href="../../api_index.html#behavior_data_visualizer.main.location_name">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">location_name</span><span class="p">(</span><span class="n">location</span><span class="p">,</span> <span class="n">locations</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The top folder of a data folder ("/storage" for /storage/training_village),</span>
+<span class="sd">    or its full path if another data folder is under the same top folder.</span>
+<span class="sd">    """</span>
+    <span class="n">top</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">location</span><span class="p">)</span><span class="o">.</span><span class="n">anchor</span> <span class="o">+</span> <span class="n">Path</span><span class="p">(</span><span class="n">location</span><span class="p">)</span><span class="o">.</span><span class="n">parts</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">location</span><span class="p">)</span><span class="o">.</span><span class="n">parts</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="nb">str</span><span class="p">(</span><span class="n">location</span><span class="p">)</span>
+    <span class="n">shared</span> <span class="o">=</span> <span class="p">[</span><span class="n">other</span> <span class="k">for</span> <span class="n">other</span> <span class="ow">in</span> <span class="n">locations</span> <span class="k">if</span> <span class="n">Path</span><span class="p">(</span><span class="n">other</span><span class="p">)</span><span class="o">.</span><span class="n">parts</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span> <span class="o">==</span> <span class="n">Path</span><span class="p">(</span><span class="n">location</span><span class="p">)</span><span class="o">.</span><span class="n">parts</span><span class="p">[:</span><span class="mi">2</span><span class="p">]]</span>
+    <span class="k">return</span> <span class="n">top</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">shared</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="nb">str</span><span class="p">(</span><span class="n">location</span><span class="p">)</span></div>
 
 
 

@@ -38,7 +38,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=20349515"></script>
+    <script src="_static/documentation_options.js?v=519a9bd4"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -826,6 +826,18 @@ cleared, so that only one project is selected).</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="behavior_data_visualizer.main.location_name">
+<span class="sig-prename descclassname"><span class="pre">behavior_data_visualizer.main.</span></span><span class="sig-name descname"><span class="pre">location_name</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">location</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">locations</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/behavior_data_visualizer/main.html#location_name"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#behavior_data_visualizer.main.location_name" title="Link to this definition">#</a></dt>
+<dd><p>The top folder of a data folder (“/storage” for /storage/training_village),
+or its full path if another data folder is under the same top folder.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="behavior_data_visualizer.main.main">
 <span class="sig-prename descclassname"><span class="pre">behavior_data_visualizer.main.</span></span><span class="sig-name descname"><span class="pre">main</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">argv</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/behavior_data_visualizer/main.html#main"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#behavior_data_visualizer.main.main" title="Link to this definition">#</a></dt>
 <dd><p>Starts the dashboard (the behavior-explorer command).</p>
@@ -861,7 +873,7 @@ cleared, so that only one project is selected).</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="behavior_data_visualizer.main.project_pickers">
 <span class="sig-prename descclassname"><span class="pre">behavior_data_visualizer.main.</span></span><span class="sig-name descname"><span class="pre">project_pickers</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">locations</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/behavior_data_visualizer/main.html#project_pickers"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#behavior_data_visualizer.main.project_pickers" title="Link to this definition">#</a></dt>
-<dd><p>A project dropdown per data folder, with its path as title.</p>
+<dd><p>A project dropdown per data folder, titled with its top folder (its full path when hovering).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></span></p>
@@ -1015,6 +1027,7 @@ psychometric figure of the trials in view.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#behavior_data_visualizer.main.code_version"><code class="docutils literal notranslate"><span class="pre">code_version()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#behavior_data_visualizer.main.day_settings_text"><code class="docutils literal notranslate"><span class="pre">day_settings_text()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#behavior_data_visualizer.main.day_text"><code class="docutils literal notranslate"><span class="pre">day_text()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#behavior_data_visualizer.main.location_name"><code class="docutils literal notranslate"><span class="pre">location_name()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#behavior_data_visualizer.main.main"><code class="docutils literal notranslate"><span class="pre">main()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#behavior_data_visualizer.main.mouse_of"><code class="docutils literal notranslate"><span class="pre">mouse_of()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#behavior_data_visualizer.main.port_is_free"><code class="docutils literal notranslate"><span class="pre">port_is_free()</span></code></a></li>
