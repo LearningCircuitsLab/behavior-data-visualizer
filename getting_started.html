@@ -38,7 +38,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=88b74a65"></script>
+    <script src="_static/documentation_options.js?v=20349515"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -420,23 +420,34 @@ lecilab-behavior-analysis installed (<code class="docutils literal notranslate">
 </section>
 <section id="the-data">
 <h2>The data<a class="headerlink" href="#the-data" title="Link to this heading">#</a></h2>
-<p>The data folder has one folder per project:</p>
+<p>A data folder has one folder per project:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">&lt;project&gt;/sessions/&lt;mouse&gt;/&lt;mouse&gt;.csv</span></code> (or <code class="docutils literal notranslate"><span class="pre">.csv.gz</span></code>): the trials of each mouse,</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">&lt;project&gt;/&lt;setup&gt;/events.csv</span></code>: the events of each setup (box),</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">&lt;project&gt;/videos/&lt;mouse&gt;/&lt;mouse&gt;_&lt;task&gt;_&lt;YYYYMMDD_HHMMSS&gt;.mp4</span></code>: the video of each session.</p></li>
 </ul>
-<p>The dashboard only reads this folder (the videos are sent from it), so any
-user who can read the data can run it, even from someone else’s copy of the
-code.</p>
-<p>It is the folder of lecilab-behavior-analysis: the <code class="docutils literal notranslate"><span class="pre">LECILAB_DATA_PATH</span></code>
+<p>There can be <strong>several data folders</strong> with this structure, e.g. on the
+cluster <code class="docutils literal notranslate"><span class="pre">/storage/training_village</span></code> (current projects) and
+<code class="docutils literal notranslate"><span class="pre">/archive/training_village</span></code> (older ones). The dashboard shows a project list
+per data folder, each titled with its path: choose a project in one of them
+(the others are cleared). Everything else (the mice, their trials, settings,
+reports and videos) is read from the data folder of the chosen project.</p>
+<p>The data folders are, in this order and only those that exist:</p>
+<ol class="arabic simple">
+<li><p>the folder of lecilab-behavior-analysis: the <code class="docutils literal notranslate"><span class="pre">LECILAB_DATA_PATH</span></code>
 environment variable if it is set, otherwise the folder of the computer
-(<code class="docutils literal notranslate"><span class="pre">lecilab_behavior_analysis.io.server.get_outpath</span></code>), otherwise
-<code class="docutils literal notranslate"><span class="pre">/storage/training_village</span></code> or <code class="docutils literal notranslate"><span class="pre">/archive/training_village</span></code>. The folder in use
-is shown under the dropdowns. For example, to look at a sample dataset:</p>
+(<code class="docutils literal notranslate"><span class="pre">lecilab_behavior_analysis.io.server.get_outpath</span></code>),</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">/storage/training_village</span></code>,</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">/archive/training_village</span></code>.</p></li>
+</ol>
+<p>The <code class="docutils literal notranslate"><span class="pre">BDV_DATA_PATHS</span></code> environment variable (folders separated by <code class="docutils literal notranslate"><span class="pre">:</span></code>) replaces
+this list. For example, to look at a sample dataset:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">LECILAB_DATA_PATH</span><span class="o">=</span>tests/data/sample_data<span class="w"> </span>python<span class="w"> </span>behavior_data_visualizer/main.py
 </pre></div>
 </div>
+<p>The dashboard only reads the data folders (the videos are sent from them), so
+any user who can read the data can run it, even from someone else’s copy of
+the code. The status page (<code class="docutils literal notranslate"><span class="pre">/status</span></code>) lists the data folders in use.</p>
 </section>
 <section id="what-it-shows">
 <h2>What it shows<a class="headerlink" href="#what-it-shows" title="Link to this heading">#</a></h2>

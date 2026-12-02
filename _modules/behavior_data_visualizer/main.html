@@ -37,7 +37,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=88b74a65"></script>
+    <script src="../../_static/documentation_options.js?v=20349515"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -433,6 +433,13 @@
 <span class="n">ROW</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"display"</span><span class="p">:</span> <span class="s2">"flex"</span><span class="p">,</span> <span class="s2">"flex-direction"</span><span class="p">:</span> <span class="s2">"row"</span><span class="p">,</span> <span class="s2">"gap"</span><span class="p">:</span> <span class="s2">"8px"</span><span class="p">,</span> <span class="s2">"align-items"</span><span class="p">:</span> <span class="s2">"flex-start"</span><span class="p">}</span>
 <span class="n">SMALL_TEXT</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"margin-top"</span><span class="p">:</span> <span class="s2">"8px"</span><span class="p">,</span> <span class="s2">"font-size"</span><span class="p">:</span> <span class="s2">"11px"</span><span class="p">,</span> <span class="s2">"color"</span><span class="p">:</span> <span class="s2">"grey"</span><span class="p">,</span> <span class="s2">"word-break"</span><span class="p">:</span> <span class="s2">"break-all"</span><span class="p">}</span>
 <span class="n">BUTTON</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"margin-right"</span><span class="p">:</span> <span class="s2">"8px"</span><span class="p">,</span> <span class="s2">"padding"</span><span class="p">:</span> <span class="s2">"6px 12px"</span><span class="p">,</span> <span class="s2">"cursor"</span><span class="p">:</span> <span class="s2">"pointer"</span><span class="p">}</span>
+<span class="n">LOCATION_TITLE</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"font-size"</span><span class="p">:</span> <span class="s2">"11px"</span><span class="p">,</span>
+    <span class="s2">"font-weight"</span><span class="p">:</span> <span class="s2">"bold"</span><span class="p">,</span>
+    <span class="s2">"color"</span><span class="p">:</span> <span class="s2">"#444"</span><span class="p">,</span>
+    <span class="s2">"margin"</span><span class="p">:</span> <span class="s2">"8px 0 2px 0"</span><span class="p">,</span>
+    <span class="s2">"word-break"</span><span class="p">:</span> <span class="s2">"break-all"</span><span class="p">,</span>
+<span class="p">}</span>
 <span class="n">SETTINGS_TEXT_ROW</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"display"</span><span class="p">:</span> <span class="s2">"flex"</span><span class="p">,</span> <span class="s2">"flex-wrap"</span><span class="p">:</span> <span class="s2">"wrap"</span><span class="p">,</span> <span class="s2">"gap"</span><span class="p">:</span> <span class="s2">"16px"</span><span class="p">,</span> <span class="s2">"align-items"</span><span class="p">:</span> <span class="s2">"flex-start"</span><span class="p">}</span>
 <span class="n">SETTINGS_TEXT</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"font-size"</span><span class="p">:</span> <span class="s2">"11px"</span><span class="p">,</span> <span class="s2">"margin"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"max-height"</span><span class="p">:</span> <span class="s2">"420px"</span><span class="p">,</span> <span class="s2">"overflow"</span><span class="p">:</span> <span class="s2">"auto"</span><span class="p">}</span>
 <span class="c1"># settings shown above the matrix when a mouse is chosen (those it has)</span>
@@ -447,9 +454,8 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">app_builder</span><span class="p">():</span>
-    <span class="c1"># get the list of the projects</span>
-    <span class="n">projects_list</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get_list_of_projects</span><span class="p">()</span>
-    <span class="n">data_path</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get_data_path</span><span class="p">()</span>
+    <span class="c1"># the data folders (e.g. /storage and /archive), each with its projects</span>
+    <span class="n">locations</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get_data_locations</span><span class="p">()</span>
 
     <span class="n">app</span> <span class="o">=</span> <span class="n">dash</span><span class="o">.</span><span class="n">Dash</span><span class="p">(</span><span class="vm">__name__</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Behavior Explorer"</span><span class="p">)</span>
 
@@ -459,9 +465,13 @@
 
     <span class="c1"># the videos are sent from the data folder (nothing is written, so any</span>
     <span class="c1"># user who can read the data can watch them)</span>
-    <span class="nd">@app</span><span class="o">.</span><span class="n">server</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="s2">"/videos/&lt;project&gt;/&lt;mouse&gt;/&lt;filename&gt;"</span><span class="p">)</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">serve_video</span><span class="p">(</span><span class="n">project</span><span class="p">,</span> <span class="n">mouse</span><span class="p">,</span> <span class="n">filename</span><span class="p">):</span>
-        <span class="n">folder</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">video_folder</span><span class="p">(</span><span class="n">project</span><span class="p">,</span> <span class="n">mouse</span><span class="p">)</span>
+    <span class="c1"># /videos/&lt;number of the data folder&gt;/&lt;project&gt;/&lt;mouse&gt;/&lt;file&gt;</span>
+    <span class="nd">@app</span><span class="o">.</span><span class="n">server</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="s2">"/videos/&lt;int:location&gt;/&lt;project&gt;/&lt;mouse&gt;/&lt;filename&gt;"</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">serve_video</span><span class="p">(</span><span class="n">location</span><span class="p">,</span> <span class="n">project</span><span class="p">,</span> <span class="n">mouse</span><span class="p">,</span> <span class="n">filename</span><span class="p">):</span>
+        <span class="n">current</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get_data_locations</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">location</span> <span class="o">&gt;=</span> <span class="nb">len</span><span class="p">(</span><span class="n">current</span><span class="p">):</span>
+            <span class="n">abort</span><span class="p">(</span><span class="mi">404</span><span class="p">)</span>
+        <span class="n">folder</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">video_folder</span><span class="p">(</span><span class="n">project</span><span class="p">,</span> <span class="n">mouse</span><span class="p">,</span> <span class="n">current</span><span class="p">[</span><span class="n">location</span><span class="p">])</span>
         <span class="k">if</span> <span class="n">folder</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">abort</span><span class="p">(</span><span class="mi">404</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">send_from_directory</span><span class="p">(</span><span class="n">folder</span><span class="p">,</span> <span class="n">filename</span><span class="p">)</span>
@@ -497,6 +507,7 @@
         <span class="p">[</span>
             <span class="n">dcc</span><span class="o">.</span><span class="n">Store</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="s2">"video-start-time"</span><span class="p">),</span>  <span class="c1"># Declare globally in layout</span>
             <span class="n">dcc</span><span class="o">.</span><span class="n">Store</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="s2">"mouse-data-loaded"</span><span class="p">),</span>
+            <span class="n">dcc</span><span class="o">.</span><span class="n">Store</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="s2">"selected-project"</span><span class="p">),</span>
             <span class="n">dcc</span><span class="o">.</span><span class="n">Store</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="s2">"selected-day"</span><span class="p">),</span>
             <span class="n">dcc</span><span class="o">.</span><span class="n">Tabs</span><span class="p">(</span>
                 <span class="p">[</span>
@@ -516,29 +527,15 @@
                                 <span class="p">[</span>
                                     <span class="n">html</span><span class="o">.</span><span class="n">Div</span><span class="p">(</span>
                                         <span class="p">[</span>
-                                            <span class="n">dcc</span><span class="o">.</span><span class="n">Dropdown</span><span class="p">(</span>
-                                                <span class="nb">id</span><span class="o">=</span><span class="s2">"projects-dropdown"</span><span class="p">,</span>
-                                                <span class="n">options</span><span class="o">=</span><span class="p">[{</span><span class="s2">"label"</span><span class="p">:</span> <span class="n">p</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">:</span> <span class="n">p</span><span class="p">}</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">projects_list</span><span class="p">],</span>
-                                                <span class="n">value</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-                                                <span class="n">placeholder</span><span class="o">=</span><span class="s2">"Project"</span><span class="p">,</span>
-                                            <span class="p">),</span>
+                                            <span class="o">*</span><span class="n">project_pickers</span><span class="p">(</span><span class="n">locations</span><span class="p">),</span>
+                                            <span class="n">html</span><span class="o">.</span><span class="n">Div</span><span class="p">(</span><span class="s2">"Mouse"</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="n">LOCATION_TITLE</span><span class="p">),</span>
                                             <span class="n">dcc</span><span class="o">.</span><span class="n">Dropdown</span><span class="p">(</span>
                                                 <span class="nb">id</span><span class="o">=</span><span class="s2">"single-mouse-dropdown"</span><span class="p">,</span>
                                                 <span class="n">options</span><span class="o">=</span><span class="p">[],</span>
                                                 <span class="n">value</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
                                                 <span class="n">placeholder</span><span class="o">=</span><span class="s2">"Mouse"</span><span class="p">,</span>
-                                                <span class="n">style</span><span class="o">=</span><span class="p">{</span><span class="s2">"margin-top"</span><span class="p">:</span> <span class="s2">"8px"</span><span class="p">},</span>
                                             <span class="p">),</span>
                                             <span class="n">dcc</span><span class="o">.</span><span class="n">Loading</span><span class="p">(</span><span class="n">html</span><span class="o">.</span><span class="n">Div</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="s2">"load-status"</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="p">{</span><span class="s2">"margin-top"</span><span class="p">:</span> <span class="s2">"8px"</span><span class="p">})),</span>
-                                            <span class="n">html</span><span class="o">.</span><span class="n">Div</span><span class="p">(</span>
-                                                <span class="sa">f</span><span class="s2">"Data: </span><span class="si">{</span><span class="n">data_path</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">data_path</span> <span class="k">else</span> <span class="s2">"No data folder found"</span><span class="p">,</span>
-                                                <span class="n">style</span><span class="o">=</span><span class="p">{</span>
-                                                    <span class="s2">"margin-top"</span><span class="p">:</span> <span class="s2">"8px"</span><span class="p">,</span>
-                                                    <span class="s2">"font-size"</span><span class="p">:</span> <span class="s2">"11px"</span><span class="p">,</span>
-                                                    <span class="s2">"color"</span><span class="p">:</span> <span class="s2">"grey"</span><span class="p">,</span>
-                                                    <span class="s2">"word-break"</span><span class="p">:</span> <span class="s2">"break-all"</span><span class="p">,</span>
-                                                <span class="p">},</span>
-                                            <span class="p">),</span>
                                         <span class="p">],</span>
                                         <span class="n">style</span><span class="o">=</span><span class="p">{</span><span class="s2">"width"</span><span class="p">:</span> <span class="s2">"12%"</span><span class="p">,</span> <span class="s2">"min-width"</span><span class="p">:</span> <span class="s2">"150px"</span><span class="p">,</span> <span class="s2">"flex-shrink"</span><span class="p">:</span> <span class="s2">"0"</span><span class="p">},</span>
                                     <span class="p">),</span>
@@ -640,35 +637,48 @@
     <span class="c1">#     fig = px.line(tdf, x='total_trial', y='performance_w', color='mouse_name')</span>
     <span class="c1">#     return fig</span>
 
+    <span class="c1"># a project chosen in the dropdown of one data folder: the others are cleared</span>
+    <span class="nd">@app</span><span class="o">.</span><span class="n">callback</span><span class="p">(</span>
+        <span class="n">dash</span><span class="o">.</span><span class="n">Output</span><span class="p">(</span><span class="s2">"selected-project"</span><span class="p">,</span> <span class="s2">"data"</span><span class="p">),</span>
+        <span class="n">dash</span><span class="o">.</span><span class="n">Output</span><span class="p">({</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"projects-dropdown"</span><span class="p">,</span> <span class="s2">"index"</span><span class="p">:</span> <span class="n">dash</span><span class="o">.</span><span class="n">ALL</span><span class="p">},</span> <span class="s2">"value"</span><span class="p">),</span>
+        <span class="n">dash</span><span class="o">.</span><span class="n">Input</span><span class="p">({</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"projects-dropdown"</span><span class="p">,</span> <span class="s2">"index"</span><span class="p">:</span> <span class="n">dash</span><span class="o">.</span><span class="n">ALL</span><span class="p">},</span> <span class="s2">"value"</span><span class="p">),</span>
+        <span class="n">prevent_initial_call</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">choose_project</span><span class="p">(</span><span class="n">values</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">chosen_project</span><span class="p">(</span><span class="n">triggered_id</span><span class="p">(),</span> <span class="n">values</span><span class="p">,</span> <span class="n">locations</span><span class="p">)</span>
+
     <span class="c1"># the mice of the selected project</span>
     <span class="nd">@app</span><span class="o">.</span><span class="n">callback</span><span class="p">(</span>
         <span class="n">dash</span><span class="o">.</span><span class="n">Output</span><span class="p">(</span><span class="s2">"single-mouse-dropdown"</span><span class="p">,</span> <span class="s2">"options"</span><span class="p">),</span>
         <span class="n">dash</span><span class="o">.</span><span class="n">Output</span><span class="p">(</span><span class="s2">"single-mouse-dropdown"</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">),</span>
-        <span class="n">dash</span><span class="o">.</span><span class="n">Input</span><span class="p">(</span><span class="s2">"projects-dropdown"</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">),</span>
+        <span class="n">dash</span><span class="o">.</span><span class="n">Input</span><span class="p">(</span><span class="s2">"selected-project"</span><span class="p">,</span> <span class="s2">"data"</span><span class="p">),</span>
     <span class="p">)</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">update_mice_options</span><span class="p">(</span><span class="n">selected_project</span><span class="p">):</span>
-        <span class="n">mice</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get_list_of_mice</span><span class="p">(</span><span class="n">selected_project</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">update_mice_options</span><span class="p">(</span><span class="n">selected</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">selected</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">[],</span> <span class="kc">None</span>
+        <span class="n">mice</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get_list_of_mice</span><span class="p">(</span><span class="n">selected</span><span class="p">[</span><span class="s2">"project"</span><span class="p">],</span> <span class="n">selected</span><span class="p">[</span><span class="s2">"root"</span><span class="p">])</span>
         <span class="k">return</span> <span class="p">[{</span><span class="s2">"label"</span><span class="p">:</span> <span class="n">mouse</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">:</span> <span class="n">mouse</span><span class="p">}</span> <span class="k">for</span> <span class="n">mouse</span> <span class="ow">in</span> <span class="n">mice</span><span class="p">],</span> <span class="kc">None</span>
 
     <span class="c1"># read the trials of the selected mouse (kept in memory, see data.py)</span>
     <span class="nd">@app</span><span class="o">.</span><span class="n">callback</span><span class="p">(</span>
         <span class="n">dash</span><span class="o">.</span><span class="n">Output</span><span class="p">(</span><span class="s2">"mouse-data-loaded"</span><span class="p">,</span> <span class="s2">"data"</span><span class="p">),</span>
         <span class="n">dash</span><span class="o">.</span><span class="n">Output</span><span class="p">(</span><span class="s2">"load-status"</span><span class="p">,</span> <span class="s2">"children"</span><span class="p">),</span>
-        <span class="n">dash</span><span class="o">.</span><span class="n">Input</span><span class="p">(</span><span class="s2">"projects-dropdown"</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">),</span>
+        <span class="n">dash</span><span class="o">.</span><span class="n">Input</span><span class="p">(</span><span class="s2">"selected-project"</span><span class="p">,</span> <span class="s2">"data"</span><span class="p">),</span>
         <span class="n">dash</span><span class="o">.</span><span class="n">Input</span><span class="p">(</span><span class="s2">"single-mouse-dropdown"</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">),</span>
     <span class="p">)</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">update_mouse_data</span><span class="p">(</span><span class="n">selected_project</span><span class="p">,</span> <span class="n">selected_mouse</span><span class="p">):</span>
-        <span class="k">if</span> <span class="n">selected_project</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">selected_mouse</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">update_mouse_data</span><span class="p">(</span><span class="n">selected</span><span class="p">,</span> <span class="n">selected_mouse</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">selected</span> <span class="ow">or</span> <span class="n">selected_mouse</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">""</span>
+        <span class="n">selected_project</span><span class="p">,</span> <span class="n">root</span> <span class="o">=</span> <span class="n">selected</span><span class="p">[</span><span class="s2">"project"</span><span class="p">],</span> <span class="n">selected</span><span class="p">[</span><span class="s2">"root"</span><span class="p">]</span>
         <span class="k">try</span><span class="p">:</span>
-            <span class="n">df</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">load_mouse_data</span><span class="p">(</span><span class="n">selected_project</span><span class="p">,</span> <span class="n">selected_mouse</span><span class="p">)</span>
+            <span class="n">df</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">load_mouse_data</span><span class="p">(</span><span class="n">selected_project</span><span class="p">,</span> <span class="n">selected_mouse</span><span class="p">,</span> <span class="n">root</span><span class="p">)</span>
         <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">None</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Could not read the trials: </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">error</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">error</span><span class="si">}</span><span class="s2">"</span>
         <span class="k">if</span> <span class="n">df</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"No trials"</span>
         <span class="n">days</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">trials_per_day</span><span class="p">(</span><span class="n">df</span><span class="p">)</span>
         <span class="k">return</span> <span class="p">(</span>
-            <span class="p">{</span><span class="s2">"project"</span><span class="p">:</span> <span class="n">selected_project</span><span class="p">,</span> <span class="s2">"mouse"</span><span class="p">:</span> <span class="n">selected_mouse</span><span class="p">},</span>
+            <span class="p">{</span><span class="s2">"root"</span><span class="p">:</span> <span class="n">root</span><span class="p">,</span> <span class="s2">"project"</span><span class="p">:</span> <span class="n">selected_project</span><span class="p">,</span> <span class="s2">"mouse"</span><span class="p">:</span> <span class="n">selected_mouse</span><span class="p">},</span>
             <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">df</span><span class="p">)</span><span class="si">}</span><span class="s2"> trials in </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">days</span><span class="p">)</span><span class="si">}</span><span class="s2"> days"</span><span class="p">,</span>
         <span class="p">)</span>
 
@@ -682,7 +692,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">update_selected_day</span><span class="p">(</span><span class="n">loaded</span><span class="p">,</span> <span class="n">click_data</span><span class="p">,</span> <span class="n">matrix_click</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">loaded</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">None</span>
-        <span class="n">df</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">load_mouse_data</span><span class="p">(</span><span class="n">loaded</span><span class="p">[</span><span class="s2">"project"</span><span class="p">],</span> <span class="n">loaded</span><span class="p">[</span><span class="s2">"mouse"</span><span class="p">])</span>
+        <span class="n">df</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">load_mouse_data</span><span class="p">(</span><span class="o">*</span><span class="n">mouse_of</span><span class="p">(</span><span class="n">loaded</span><span class="p">))</span>
         <span class="n">source</span> <span class="o">=</span> <span class="n">triggered_id</span><span class="p">()</span>
         <span class="k">if</span> <span class="n">source</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"reactive-calendar"</span><span class="p">,</span> <span class="s2">"settings-matrix"</span><span class="p">):</span>
             <span class="n">clicked</span> <span class="o">=</span> <span class="n">click_data</span> <span class="k">if</span> <span class="n">source</span> <span class="o">==</span> <span class="s2">"reactive-calendar"</span> <span class="k">else</span> <span class="n">matrix_click</span>
@@ -726,7 +736,7 @@
             <span class="k">raise</span> <span class="n">PreventUpdate</span>  <span class="c1"># hidden: nothing to draw</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">loaded</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">figures</span><span class="o">.</span><span class="n">empty_figure</span><span class="p">(</span><span class="s2">"Choose a project and a mouse"</span><span class="p">),</span> <span class="kc">None</span>
-        <span class="n">df</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">load_mouse_data</span><span class="p">(</span><span class="n">loaded</span><span class="p">[</span><span class="s2">"project"</span><span class="p">],</span> <span class="n">loaded</span><span class="p">[</span><span class="s2">"mouse"</span><span class="p">])</span>
+        <span class="n">df</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">load_mouse_data</span><span class="p">(</span><span class="o">*</span><span class="n">mouse_of</span><span class="p">(</span><span class="n">loaded</span><span class="p">))</span>
         <span class="n">table</span><span class="p">,</span> <span class="n">problem</span> <span class="o">=</span> <span class="n">read_session_settings</span><span class="p">(</span><span class="n">loaded</span><span class="p">)</span>
         <span class="n">figure</span> <span class="o">=</span> <span class="n">figures</span><span class="o">.</span><span class="n">training_matrix_figure</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">table</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">names</span> <span class="ow">or</span> <span class="p">[]),</span> <span class="n">day</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">problem</span><span class="p">:</span>  <span class="c1"># the matrix without settings, and why</span>
@@ -756,7 +766,7 @@
                 <span class="s2">"Session report"</span><span class="p">,</span>
                 <span class="s2">"Training history"</span><span class="p">,</span>
             <span class="p">)</span>
-        <span class="n">df</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">load_mouse_data</span><span class="p">(</span><span class="n">loaded</span><span class="p">[</span><span class="s2">"project"</span><span class="p">],</span> <span class="n">loaded</span><span class="p">[</span><span class="s2">"mouse"</span><span class="p">])</span>
+        <span class="n">df</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">load_mouse_data</span><span class="p">(</span><span class="o">*</span><span class="n">mouse_of</span><span class="p">(</span><span class="n">loaded</span><span class="p">))</span>
         <span class="n">day_df</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">day_trials</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">day</span><span class="p">)</span>
         <span class="k">return</span> <span class="p">(</span>
             <span class="n">figures</span><span class="o">.</span><span class="n">calendar_figure</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">trials_per_day</span><span class="p">(</span><span class="n">df</span><span class="p">),</span> <span class="n">selected</span><span class="o">=</span><span class="n">day</span><span class="p">),</span>
@@ -786,37 +796,37 @@
         <span class="n">zoom</span> <span class="o">=</span> <span class="n">figures</span><span class="o">.</span><span class="n">zoom_range</span><span class="p">(</span><span class="n">trials_relayout</span> <span class="k">if</span> <span class="n">source</span> <span class="o">==</span> <span class="s2">"trial-by-trial"</span> <span class="k">else</span> <span class="n">performance_relayout</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">zoom</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">loaded</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">day</span><span class="p">:</span>
             <span class="k">raise</span> <span class="n">PreventUpdate</span>
-        <span class="k">return</span> <span class="n">zoom_outputs</span><span class="p">(</span>
-            <span class="n">source</span><span class="p">,</span> <span class="n">zoom</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">day_trials</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">load_mouse_data</span><span class="p">(</span><span class="n">loaded</span><span class="p">[</span><span class="s2">"project"</span><span class="p">],</span> <span class="n">loaded</span><span class="p">[</span><span class="s2">"mouse"</span><span class="p">]),</span> <span class="n">day</span><span class="p">)</span>
-        <span class="p">)</span>
+        <span class="k">return</span> <span class="n">zoom_outputs</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">zoom</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">day_trials</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">load_mouse_data</span><span class="p">(</span><span class="o">*</span><span class="n">mouse_of</span><span class="p">(</span><span class="n">loaded</span><span class="p">)),</span> <span class="n">day</span><span class="p">))</span>
 
     <span class="nd">@app</span><span class="o">.</span><span class="n">callback</span><span class="p">(</span>
         <span class="n">dash</span><span class="o">.</span><span class="n">Output</span><span class="p">(</span><span class="s2">"single-mouse-video"</span><span class="p">,</span> <span class="s2">"children"</span><span class="p">),</span>
         <span class="n">dash</span><span class="o">.</span><span class="n">Output</span><span class="p">(</span><span class="s2">"video-start-time"</span><span class="p">,</span> <span class="s2">"data"</span><span class="p">,</span> <span class="n">allow_duplicate</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
         <span class="n">dash</span><span class="o">.</span><span class="n">Input</span><span class="p">(</span><span class="s2">"single-mouse-performance"</span><span class="p">,</span> <span class="s2">"clickData"</span><span class="p">),</span>
         <span class="n">dash</span><span class="o">.</span><span class="n">Input</span><span class="p">(</span><span class="s2">"trial-by-trial"</span><span class="p">,</span> <span class="s2">"clickData"</span><span class="p">),</span>
-        <span class="n">dash</span><span class="o">.</span><span class="n">State</span><span class="p">(</span><span class="s2">"projects-dropdown"</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">),</span>
+        <span class="n">dash</span><span class="o">.</span><span class="n">State</span><span class="p">(</span><span class="s2">"mouse-data-loaded"</span><span class="p">,</span> <span class="s2">"data"</span><span class="p">),</span>
         <span class="n">prevent_initial_call</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">update_single_mouse_video</span><span class="p">(</span><span class="n">performance_click</span><span class="p">,</span> <span class="n">trial_click</span><span class="p">,</span> <span class="n">project_name</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">update_single_mouse_video</span><span class="p">(</span><span class="n">performance_click</span><span class="p">,</span> <span class="n">trial_click</span><span class="p">,</span> <span class="n">loaded</span><span class="p">):</span>
         <span class="c1"># the trial clicked in either figure (both give the same customdata)</span>
         <span class="n">click_data</span> <span class="o">=</span> <span class="n">trial_click</span> <span class="k">if</span> <span class="n">triggered_id</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"trial-by-trial"</span> <span class="k">else</span> <span class="n">performance_click</span>
-        <span class="k">if</span> <span class="n">click_data</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">click_data</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">loaded</span><span class="p">:</span>
             <span class="k">raise</span> <span class="n">PreventUpdate</span>
+        <span class="n">project_name</span><span class="p">,</span> <span class="n">root</span> <span class="o">=</span> <span class="n">loaded</span><span class="p">[</span><span class="s2">"project"</span><span class="p">],</span> <span class="n">loaded</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"root"</span><span class="p">)</span>
 
         <span class="k">try</span><span class="p">:</span>
             <span class="n">subject</span><span class="p">,</span> <span class="n">task</span><span class="p">,</span> <span class="n">session_date</span><span class="p">,</span> <span class="n">trial</span> <span class="o">=</span> <span class="n">click_data</span><span class="p">[</span><span class="s2">"points"</span><span class="p">][</span><span class="mi">0</span><span class="p">][</span><span class="s2">"customdata"</span><span class="p">]</span>
-            <span class="n">video_path</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">video_path</span><span class="p">(</span><span class="n">project_name</span><span class="p">,</span> <span class="n">subject</span><span class="p">,</span> <span class="n">task</span><span class="p">,</span> <span class="n">session_date</span><span class="p">)</span>
+            <span class="n">video_path</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">video_path</span><span class="p">(</span><span class="n">project_name</span><span class="p">,</span> <span class="n">subject</span><span class="p">,</span> <span class="n">task</span><span class="p">,</span> <span class="n">session_date</span><span class="p">,</span> <span class="n">root</span><span class="p">)</span>
         <span class="k">except</span> <span class="p">(</span><span class="ne">KeyError</span><span class="p">,</span> <span class="ne">TypeError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">):</span>
             <span class="k">return</span> <span class="n">html</span><span class="o">.</span><span class="n">Div</span><span class="p">(</span><span class="s2">"Invalid click data"</span><span class="p">),</span> <span class="n">dash</span><span class="o">.</span><span class="n">no_update</span>
 
         <span class="k">if</span> <span class="n">video_path</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">video_path</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
             <span class="k">return</span> <span class="n">html</span><span class="o">.</span><span class="n">Div</span><span class="p">(</span><span class="sa">f</span><span class="s2">"No video of this session: </span><span class="si">{</span><span class="n">video_path</span><span class="si">}</span><span class="s2">"</span><span class="p">),</span> <span class="n">dash</span><span class="o">.</span><span class="n">no_update</span>
 
-        <span class="n">start_time</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">seconds_of_trial</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">load_mouse_data</span><span class="p">(</span><span class="n">project_name</span><span class="p">,</span> <span class="n">subject</span><span class="p">),</span> <span class="n">session_date</span><span class="p">,</span> <span class="n">trial</span><span class="p">)</span>
+        <span class="n">start_time</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">seconds_of_trial</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">load_mouse_data</span><span class="p">(</span><span class="n">project_name</span><span class="p">,</span> <span class="n">subject</span><span class="p">,</span> <span class="n">root</span><span class="p">),</span> <span class="n">session_date</span><span class="p">,</span> <span class="n">trial</span><span class="p">)</span>
+        <span class="n">location</span> <span class="o">=</span> <span class="n">video_location</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
         <span class="n">video_component</span> <span class="o">=</span> <span class="n">html</span><span class="o">.</span><span class="n">Video</span><span class="p">(</span>
             <span class="nb">id</span><span class="o">=</span><span class="s2">"video-player"</span><span class="p">,</span>
-            <span class="n">src</span><span class="o">=</span><span class="sa">f</span><span class="s2">"/videos/</span><span class="si">{</span><span class="n">project_name</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">subject</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">video_path</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+            <span class="n">src</span><span class="o">=</span><span class="sa">f</span><span class="s2">"/videos/</span><span class="si">{</span><span class="n">location</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">project_name</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">subject</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">video_path</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
             <span class="n">controls</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
             <span class="n">autoPlay</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
             <span class="n">muted</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
@@ -836,7 +846,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">show_session_report</span><span class="p">(</span><span class="n">n_clicks</span><span class="p">,</span> <span class="n">day</span><span class="p">,</span> <span class="n">loaded</span><span class="p">):</span>
         <span class="k">if</span> <span class="n">dash</span><span class="o">.</span><span class="n">ctx</span><span class="o">.</span><span class="n">triggered_id</span> <span class="o">!=</span> <span class="s2">"session-report-button"</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">loaded</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">day</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">None</span>
-        <span class="n">df</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">load_mouse_data</span><span class="p">(</span><span class="n">loaded</span><span class="p">[</span><span class="s2">"project"</span><span class="p">],</span> <span class="n">loaded</span><span class="p">[</span><span class="s2">"mouse"</span><span class="p">])</span>
+        <span class="n">df</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">load_mouse_data</span><span class="p">(</span><span class="o">*</span><span class="n">mouse_of</span><span class="p">(</span><span class="n">loaded</span><span class="p">))</span>
         <span class="k">return</span> <span class="n">report_image</span><span class="p">(</span>
             <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">loaded</span><span class="p">[</span><span class="s1">'mouse'</span><span class="p">]</span><span class="si">}</span><span class="s2">: session report of </span><span class="si">{</span><span class="n">day</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
             <span class="s2">"session_summary_figure"</span><span class="p">,</span>
@@ -856,9 +866,9 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">show_training_history</span><span class="p">(</span><span class="n">n_clicks</span><span class="p">,</span> <span class="n">day</span><span class="p">,</span> <span class="n">loaded</span><span class="p">):</span>
         <span class="k">if</span> <span class="n">dash</span><span class="o">.</span><span class="n">ctx</span><span class="o">.</span><span class="n">triggered_id</span> <span class="o">!=</span> <span class="s2">"training-history-button"</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">loaded</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">day</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">None</span>
-        <span class="n">df</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">load_mouse_data</span><span class="p">(</span><span class="n">loaded</span><span class="p">[</span><span class="s2">"project"</span><span class="p">],</span> <span class="n">loaded</span><span class="p">[</span><span class="s2">"mouse"</span><span class="p">])</span>
+        <span class="n">df</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">load_mouse_data</span><span class="p">(</span><span class="o">*</span><span class="n">mouse_of</span><span class="p">(</span><span class="n">loaded</span><span class="p">))</span>
         <span class="k">try</span><span class="p">:</span>
-            <span class="n">events</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">load_events</span><span class="p">(</span><span class="n">loaded</span><span class="p">[</span><span class="s2">"project"</span><span class="p">])</span>
+            <span class="n">events</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">load_events</span><span class="p">(</span><span class="n">loaded</span><span class="p">[</span><span class="s2">"project"</span><span class="p">],</span> <span class="n">loaded</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"root"</span><span class="p">))</span>
         <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
             <span class="n">events</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="k">return</span> <span class="n">report_image</span><span class="p">(</span>
@@ -940,6 +950,66 @@
 
 
 
+<div class="viewcode-block" id="project_pickers">
+<a class="viewcode-back" href="../../api_index.html#behavior_data_visualizer.main.project_pickers">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">project_pickers</span><span class="p">(</span><span class="n">locations</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A project dropdown per data folder, with its path as title."""</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">locations</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">html</span><span class="o">.</span><span class="n">Div</span><span class="p">(</span><span class="s2">"No data folder found"</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="n">SMALL_TEXT</span><span class="p">)]</span>
+    <span class="n">pickers</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">location</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">locations</span><span class="p">):</span>
+        <span class="n">projects</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get_list_of_projects</span><span class="p">(</span><span class="n">location</span><span class="p">)</span>
+        <span class="n">pickers</span> <span class="o">+=</span> <span class="p">[</span>
+            <span class="n">html</span><span class="o">.</span><span class="n">Div</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Projects in </span><span class="si">{</span><span class="n">location</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="n">LOCATION_TITLE</span><span class="p">),</span>
+            <span class="n">dcc</span><span class="o">.</span><span class="n">Dropdown</span><span class="p">(</span>
+                <span class="nb">id</span><span class="o">=</span><span class="p">{</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"projects-dropdown"</span><span class="p">,</span> <span class="s2">"index"</span><span class="p">:</span> <span class="n">index</span><span class="p">},</span>
+                <span class="n">options</span><span class="o">=</span><span class="p">[{</span><span class="s2">"label"</span><span class="p">:</span> <span class="n">p</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">:</span> <span class="n">p</span><span class="p">}</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">projects</span><span class="p">],</span>
+                <span class="n">value</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+                <span class="n">placeholder</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Project (</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">projects</span><span class="p">)</span><span class="si">}</span><span class="s2">)"</span><span class="p">,</span>
+            <span class="p">),</span>
+        <span class="p">]</span>
+    <span class="k">return</span> <span class="n">pickers</span></div>
+
+
+
+<div class="viewcode-block" id="chosen_project">
+<a class="viewcode-back" href="../../api_index.html#behavior_data_visualizer.main.chosen_project">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">chosen_project</span><span class="p">(</span><span class="n">trigger</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="n">locations</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The project chosen in the dropdown of one data folder ({"root", "project"},</span>
+<span class="sd">    None if it was cleared) and the new values of every dropdown (the others</span>
+<span class="sd">    cleared, so that only one project is selected).</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">trigger</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">trigger</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="n">PreventUpdate</span>
+    <span class="n">index</span> <span class="o">=</span> <span class="n">trigger</span><span class="p">[</span><span class="s2">"index"</span><span class="p">]</span>
+    <span class="n">project</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">index</span><span class="p">]</span>
+    <span class="n">new_values</span> <span class="o">=</span> <span class="p">[</span><span class="n">value</span> <span class="k">if</span> <span class="n">i</span> <span class="o">==</span> <span class="n">index</span> <span class="k">else</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">values</span><span class="p">)]</span>
+    <span class="n">selected</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"root"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">locations</span><span class="p">[</span><span class="n">index</span><span class="p">]),</span> <span class="s2">"project"</span><span class="p">:</span> <span class="n">project</span><span class="p">}</span> <span class="k">if</span> <span class="n">project</span> <span class="k">else</span> <span class="kc">None</span>
+    <span class="k">return</span> <span class="n">selected</span><span class="p">,</span> <span class="n">new_values</span></div>
+
+
+
+<div class="viewcode-block" id="mouse_of">
+<a class="viewcode-back" href="../../api_index.html#behavior_data_visualizer.main.mouse_of">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">mouse_of</span><span class="p">(</span><span class="n">loaded</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""(project, mouse, data folder) of the selected mouse, for the functions of data.py."""</span>
+    <span class="k">return</span> <span class="n">loaded</span><span class="p">[</span><span class="s2">"project"</span><span class="p">],</span> <span class="n">loaded</span><span class="p">[</span><span class="s2">"mouse"</span><span class="p">],</span> <span class="n">loaded</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"root"</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="video_location">
+<a class="viewcode-back" href="../../api_index.html#behavior_data_visualizer.main.video_location">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">video_location</span><span class="p">(</span><span class="n">root</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Number of the data folder of root in the addresses of the videos (/videos/&lt;number&gt;/...)."""</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span> <span class="k">as</span> <span class="n">_Path</span>
+
+    <span class="n">locations</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get_data_locations</span><span class="p">()</span>
+    <span class="n">resolved</span> <span class="o">=</span> <span class="n">_Path</span><span class="p">(</span><span class="n">root</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span> <span class="k">if</span> <span class="n">root</span> <span class="k">else</span> <span class="p">(</span><span class="n">locations</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">locations</span> <span class="k">else</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">locations</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">resolved</span><span class="p">)</span> <span class="k">if</span> <span class="n">resolved</span> <span class="ow">in</span> <span class="n">locations</span> <span class="k">else</span> <span class="mi">0</span></div>
+
+
+
 <div class="viewcode-block" id="read_session_settings">
 <a class="viewcode-back" href="../../api_index.html#behavior_data_visualizer.main.read_session_settings">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">read_session_settings</span><span class="p">(</span><span class="n">loaded</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
@@ -949,7 +1019,7 @@
 <span class="sd">    dashboard keeps working without them.</span>
 <span class="sd">    """</span>
     <span class="k">try</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">data</span><span class="o">.</span><span class="n">load_session_settings</span><span class="p">(</span><span class="n">loaded</span><span class="p">[</span><span class="s2">"project"</span><span class="p">],</span> <span class="n">loaded</span><span class="p">[</span><span class="s2">"mouse"</span><span class="p">]),</span> <span class="kc">None</span>
+        <span class="k">return</span> <span class="n">data</span><span class="o">.</span><span class="n">load_session_settings</span><span class="p">(</span><span class="o">*</span><span class="n">mouse_of</span><span class="p">(</span><span class="n">loaded</span><span class="p">)),</span> <span class="kc">None</span>
     <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
         <span class="n">hint</span> <span class="o">=</span> <span class="s2">""</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">error</span><span class="p">,</span> <span class="ne">ImportError</span><span class="p">):</span>
@@ -1080,7 +1150,7 @@
         <span class="sa">f</span><span class="s2">"code folder: </span><span class="si">{</span><span class="n">CODE_FOLDER</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
         <span class="sa">f</span><span class="s2">"python: </span><span class="si">{</span><span class="n">sys</span><span class="o">.</span><span class="n">executable</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
         <span class="sa">f</span><span class="s2">"running since: </span><span class="si">{</span><span class="n">STARTED</span><span class="si">:</span><span class="s2">%Y-%m-%d %H:%M</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
-        <span class="sa">f</span><span class="s2">"data folder: </span><span class="si">{</span><span class="n">data</span><span class="o">.</span><span class="n">get_data_path</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+        <span class="sa">f</span><span class="s2">"data folders: </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">location</span><span class="p">)</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">location</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">data</span><span class="o">.</span><span class="n">get_data_locations</span><span class="p">())</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="s1">'none'</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
         <span class="sa">f</span><span class="s2">"trials in memory: </span><span class="si">{</span><span class="n">data</span><span class="o">.</span><span class="n">MICE</span><span class="o">.</span><span class="n">total_bytes</span><span class="p">()</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">1e9</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="n">data</span><span class="o">.</span><span class="n">CACHE_GB</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> GB"</span><span class="p">,</span>
         <span class="o">*</span><span class="p">[</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">line</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">MICE</span><span class="o">.</span><span class="n">summary</span><span class="p">()],</span>
     <span class="p">]</span>

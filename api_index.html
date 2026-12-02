@@ -38,7 +38,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=88b74a65"></script>
+    <script src="_static/documentation_options.js?v=20349515"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -400,11 +400,14 @@
 <section id="module-behavior_data_visualizer.data">
 <span id="data"></span><h2>data<a class="headerlink" href="#module-behavior_data_visualizer.data" title="Link to this heading">#</a></h2>
 <p>Reading the data of the Training Village projects for the dashboard.</p>
-<p>The data folder has one folder per project, with the trials of each subject
+<p>A data folder has one folder per project, with the trials of each subject
 in &lt;project&gt;/sessions/&lt;subject&gt;/&lt;subject&gt;.csv (or .csv.gz), the logs of
 each setup in &lt;project&gt;/&lt;setup&gt;/ and the videos in
 &lt;project&gt;/videos/&lt;subject&gt;/. It is read with lecilab_behavior_analysis, as
 the daily reports (village-report-generator) do.</p>
+<p>There can be several data folders (e.g. /storage and /archive on the
+cluster, with the same structure): see get_data_locations. The functions
+take the folder of the project (root); without it, the first data folder.</p>
 <p>The trials of the last subjects opened are kept in memory, shared by everyone
 using the dashboard (up to CACHE_GB, see cache.py), and read again when their
 file changes.</p>
@@ -431,9 +434,22 @@ file changes.</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="behavior_data_visualizer.data.get_data_locations">
+<span class="sig-prename descclassname"><span class="pre">behavior_data_visualizer.data.</span></span><span class="sig-name descname"><span class="pre">get_data_locations</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/behavior_data_visualizer/data.html#get_data_locations"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#behavior_data_visualizer.data.get_data_locations" title="Link to this definition">#</a></dt>
+<dd><p>The data folders, in order, without repeats: the folders of BDV_DATA_PATHS
+if it is set, otherwise the one of lecilab_behavior_analysis and then
+FALLBACK_DATA_PATHS. Only those that exist.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">List</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Path</span></code>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="behavior_data_visualizer.data.get_data_path">
 <span class="sig-prename descclassname"><span class="pre">behavior_data_visualizer.data.</span></span><span class="sig-name descname"><span class="pre">get_data_path</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/behavior_data_visualizer/data.html#get_data_path"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#behavior_data_visualizer.data.get_data_path" title="Link to this definition">#</a></dt>
-<dd><p>Folder with the data of every project, or None if there is none.</p>
+<dd><p>The first data folder, or None if there is none.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Path</span></code> | <span class="highlight sphinx_autodoc_typehints-value"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></span></span></p>
@@ -443,8 +459,8 @@ file changes.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="behavior_data_visualizer.data.get_list_of_projects">
-<span class="sig-prename descclassname"><span class="pre">behavior_data_visualizer.data.</span></span><span class="sig-name descname"><span class="pre">get_list_of_projects</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/behavior_data_visualizer/data.html#get_list_of_projects"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#behavior_data_visualizer.data.get_list_of_projects" title="Link to this definition">#</a></dt>
-<dd><p>Projects of the data folder: its folders with a sessions folder.</p>
+<span class="sig-prename descclassname"><span class="pre">behavior_data_visualizer.data.</span></span><span class="sig-name descname"><span class="pre">get_list_of_projects</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">root</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/behavior_data_visualizer/data.html#get_list_of_projects"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#behavior_data_visualizer.data.get_list_of_projects" title="Link to this definition">#</a></dt>
+<dd><p>Projects of a data folder: its folders with a sessions folder.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">List</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]</span></p>
@@ -453,8 +469,19 @@ file changes.</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="behavior_data_visualizer.data.is_data_location">
+<span class="sig-prename descclassname"><span class="pre">behavior_data_visualizer.data.</span></span><span class="sig-name descname"><span class="pre">is_data_location</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">root</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/behavior_data_visualizer/data.html#is_data_location"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#behavior_data_visualizer.data.is_data_location" title="Link to this definition">#</a></dt>
+<dd><p>Whether root is one of the data folders (only those are read and served).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="behavior_data_visualizer.data.load_events">
-<span class="sig-prename descclassname"><span class="pre">behavior_data_visualizer.data.</span></span><span class="sig-name descname"><span class="pre">load_events</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project_name</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/behavior_data_visualizer/data.html#load_events"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#behavior_data_visualizer.data.load_events" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">behavior_data_visualizer.data.</span></span><span class="sig-name descname"><span class="pre">load_events</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">root</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/behavior_data_visualizer/data.html#load_events"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#behavior_data_visualizer.data.load_events" title="Link to this definition">#</a></dt>
 <dd><p>Events of every setup of a project (None if there are none). Do not modify it.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -465,7 +492,7 @@ file changes.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="behavior_data_visualizer.data.load_mouse_data">
-<span class="sig-prename descclassname"><span class="pre">behavior_data_visualizer.data.</span></span><span class="sig-name descname"><span class="pre">load_mouse_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mouse_name</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/behavior_data_visualizer/data.html#load_mouse_data"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#behavior_data_visualizer.data.load_mouse_data" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">behavior_data_visualizer.data.</span></span><span class="sig-name descname"><span class="pre">load_mouse_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mouse_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">root</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/behavior_data_visualizer/data.html#load_mouse_data"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#behavior_data_visualizer.data.load_mouse_data" title="Link to this definition">#</a></dt>
 <dd><p>Trials of a subject, prepared for analysis (preprocessing.prepare, with
 year_month_day, total_trial…), and its performance through trials
 (performance_w). Empty if there are none. Do not modify it: it is shared
@@ -479,7 +506,7 @@ by every callback (copy it first).</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="behavior_data_visualizer.data.load_session_settings">
-<span class="sig-prename descclassname"><span class="pre">behavior_data_visualizer.data.</span></span><span class="sig-name descname"><span class="pre">load_session_settings</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mouse_name</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/behavior_data_visualizer/data.html#load_session_settings"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#behavior_data_visualizer.data.load_session_settings" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">behavior_data_visualizer.data.</span></span><span class="sig-name descname"><span class="pre">load_session_settings</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mouse_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">root</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/behavior_data_visualizer/data.html#load_session_settings"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#behavior_data_visualizer.data.load_session_settings" title="Link to this definition">#</a></dt>
 <dd><p>The settings of every session of a mouse: one row per session (date,
 subject, task and one column per setting), read from the sessions
 summaries of the project (lecilab_behavior_analysis.io.settings). Empty
@@ -504,7 +531,7 @@ if there are none. Do not modify it.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="behavior_data_visualizer.data.summary_files">
-<span class="sig-prename descclassname"><span class="pre">behavior_data_visualizer.data.</span></span><span class="sig-name descname"><span class="pre">summary_files</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project_name</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/behavior_data_visualizer/data.html#summary_files"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#behavior_data_visualizer.data.summary_files" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">behavior_data_visualizer.data.</span></span><span class="sig-name descname"><span class="pre">summary_files</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">root</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/behavior_data_visualizer/data.html#summary_files"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#behavior_data_visualizer.data.summary_files" title="Link to this definition">#</a></dt>
 <dd><p>The sessions_summary.csv of every setup of a project (lecilab_behavior_analysis.io.loading.find_setups).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -515,7 +542,7 @@ if there are none. Do not modify it.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="behavior_data_visualizer.data.trials_file">
-<span class="sig-prename descclassname"><span class="pre">behavior_data_visualizer.data.</span></span><span class="sig-name descname"><span class="pre">trials_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mouse_name</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/behavior_data_visualizer/data.html#trials_file"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#behavior_data_visualizer.data.trials_file" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">behavior_data_visualizer.data.</span></span><span class="sig-name descname"><span class="pre">trials_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mouse_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">root</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/behavior_data_visualizer/data.html#trials_file"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#behavior_data_visualizer.data.trials_file" title="Link to this definition">#</a></dt>
 <dd><p>&lt;subject&gt;.csv of a subject, or &lt;subject&gt;.csv.gz if there is no .csv.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -548,10 +575,10 @@ if there are none. Do not modify it.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="behavior_data_visualizer.data.video_folder">
-<span class="sig-prename descclassname"><span class="pre">behavior_data_visualizer.data.</span></span><span class="sig-name descname"><span class="pre">video_folder</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mouse_name</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/behavior_data_visualizer/data.html#video_folder"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#behavior_data_visualizer.data.video_folder" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">behavior_data_visualizer.data.</span></span><span class="sig-name descname"><span class="pre">video_folder</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mouse_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">root</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/behavior_data_visualizer/data.html#video_folder"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#behavior_data_visualizer.data.video_folder" title="Link to this definition">#</a></dt>
 <dd><p>Folder with the videos of a mouse (&lt;project&gt;/videos/&lt;mouse&gt;), or None if
-the project or the mouse is not one of the data folder (so that only
-videos of the data folder can be sent).</p>
+the folder is not a data folder, or the project or the mouse is not one of
+it (so that only videos of the data folders can be sent).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Path</span></code> | <span class="highlight sphinx_autodoc_typehints-value"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></span></span></p>
@@ -561,7 +588,7 @@ videos of the data folder can be sent).</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="behavior_data_visualizer.data.video_path">
-<span class="sig-prename descclassname"><span class="pre">behavior_data_visualizer.data.</span></span><span class="sig-name descname"><span class="pre">video_path</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mouse_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">task</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">session_date</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/behavior_data_visualizer/data.html#video_path"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#behavior_data_visualizer.data.video_path" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">behavior_data_visualizer.data.</span></span><span class="sig-name descname"><span class="pre">video_path</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mouse_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">task</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">session_date</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">root</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/behavior_data_visualizer/data.html#video_path"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#behavior_data_visualizer.data.video_path" title="Link to this definition">#</a></dt>
 <dd><p>Video of a session: &lt;project&gt;/videos/&lt;subject&gt;/&lt;subject&gt;_&lt;task&gt;_&lt;YYYYMMDD_HHMMSS&gt;.mp4.
 session_date is the date of the session (YYYY-MM-DD HH:MM:SS).</p>
 <dl class="field-list simple">
@@ -758,6 +785,19 @@ in memory. See behavior-explorer –help for the options.
 The data is read from the folder of lecilab_behavior_analysis (the
 LECILAB_DATA_PATH environment variable, or the folder of this computer).</p>
 <dl class="py function">
+<dt class="sig sig-object py" id="behavior_data_visualizer.main.chosen_project">
+<span class="sig-prename descclassname"><span class="pre">behavior_data_visualizer.main.</span></span><span class="sig-name descname"><span class="pre">chosen_project</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">trigger</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">values</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">locations</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/behavior_data_visualizer/main.html#chosen_project"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#behavior_data_visualizer.main.chosen_project" title="Link to this definition">#</a></dt>
+<dd><p>The project chosen in the dropdown of one data folder ({“root”, “project”},
+None if it was cleared) and the new values of every dropdown (the others
+cleared, so that only one project is selected).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="behavior_data_visualizer.main.code_version">
 <span class="sig-prename descclassname"><span class="pre">behavior_data_visualizer.main.</span></span><span class="sig-name descname"><span class="pre">code_version</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/behavior_data_visualizer/main.html#code_version"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#behavior_data_visualizer.main.code_version" title="Link to this definition">#</a></dt>
 <dd><p>Commit of the code that is running (or the package version if it is not a git clone).</p>
@@ -797,12 +837,34 @@ LECILAB_DATA_PATH environment variable, or the folder of this computer).</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="behavior_data_visualizer.main.mouse_of">
+<span class="sig-prename descclassname"><span class="pre">behavior_data_visualizer.main.</span></span><span class="sig-name descname"><span class="pre">mouse_of</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">loaded</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/behavior_data_visualizer/main.html#mouse_of"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#behavior_data_visualizer.main.mouse_of" title="Link to this definition">#</a></dt>
+<dd><p>(project, mouse, data folder) of the selected mouse, for the functions of data.py.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="behavior_data_visualizer.main.port_is_free">
 <span class="sig-prename descclassname"><span class="pre">behavior_data_visualizer.main.</span></span><span class="sig-name descname"><span class="pre">port_is_free</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">host</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">port</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/behavior_data_visualizer/main.html#port_is_free"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#behavior_data_visualizer.main.port_is_free" title="Link to this definition">#</a></dt>
 <dd><p>Whether nothing is listening on the port (as waitress checks it: free right after a restart).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="behavior_data_visualizer.main.project_pickers">
+<span class="sig-prename descclassname"><span class="pre">behavior_data_visualizer.main.</span></span><span class="sig-name descname"><span class="pre">project_pickers</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">locations</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/behavior_data_visualizer/main.html#project_pickers"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#behavior_data_visualizer.main.project_pickers" title="Link to this definition">#</a></dt>
+<dd><p>A project dropdown per data folder, with its path as title.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -852,6 +914,17 @@ dashboard keeps working without them.</p>
 <dt class="sig sig-object py" id="behavior_data_visualizer.main.triggered_id">
 <span class="sig-prename descclassname"><span class="pre">behavior_data_visualizer.main.</span></span><span class="sig-name descname"><span class="pre">triggered_id</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/behavior_data_visualizer/main.html#triggered_id"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#behavior_data_visualizer.main.triggered_id" title="Link to this definition">#</a></dt>
 <dd><p>The id of the component that triggered the callback (None outside a callback).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="behavior_data_visualizer.main.video_location">
+<span class="sig-prename descclassname"><span class="pre">behavior_data_visualizer.main.</span></span><span class="sig-name descname"><span class="pre">video_location</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">root</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/behavior_data_visualizer/main.html#video_location"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#behavior_data_visualizer.main.video_location" title="Link to this definition">#</a></dt>
+<dd><p>Number of the data folder of root in the addresses of the videos (/videos/&lt;number&gt;/…).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></span></p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">
@@ -906,8 +979,10 @@ psychometric figure of the trials in view.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-behavior_data_visualizer.data">data</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#behavior_data_visualizer.data.clear_cache"><code class="docutils literal notranslate"><span class="pre">clear_cache()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#behavior_data_visualizer.data.day_trials"><code class="docutils literal notranslate"><span class="pre">day_trials()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#behavior_data_visualizer.data.get_data_locations"><code class="docutils literal notranslate"><span class="pre">get_data_locations()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#behavior_data_visualizer.data.get_data_path"><code class="docutils literal notranslate"><span class="pre">get_data_path()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#behavior_data_visualizer.data.get_list_of_projects"><code class="docutils literal notranslate"><span class="pre">get_list_of_projects()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#behavior_data_visualizer.data.is_data_location"><code class="docutils literal notranslate"><span class="pre">is_data_location()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#behavior_data_visualizer.data.load_events"><code class="docutils literal notranslate"><span class="pre">load_events()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#behavior_data_visualizer.data.load_mouse_data"><code class="docutils literal notranslate"><span class="pre">load_mouse_data()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#behavior_data_visualizer.data.load_session_settings"><code class="docutils literal notranslate"><span class="pre">load_session_settings()</span></code></a></li>
@@ -936,16 +1011,20 @@ psychometric figure of the trials in view.</p>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-behavior_data_visualizer.main">main</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#behavior_data_visualizer.main.chosen_project"><code class="docutils literal notranslate"><span class="pre">chosen_project()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#behavior_data_visualizer.main.code_version"><code class="docutils literal notranslate"><span class="pre">code_version()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#behavior_data_visualizer.main.day_settings_text"><code class="docutils literal notranslate"><span class="pre">day_settings_text()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#behavior_data_visualizer.main.day_text"><code class="docutils literal notranslate"><span class="pre">day_text()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#behavior_data_visualizer.main.main"><code class="docutils literal notranslate"><span class="pre">main()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#behavior_data_visualizer.main.mouse_of"><code class="docutils literal notranslate"><span class="pre">mouse_of()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#behavior_data_visualizer.main.port_is_free"><code class="docutils literal notranslate"><span class="pre">port_is_free()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#behavior_data_visualizer.main.project_pickers"><code class="docutils literal notranslate"><span class="pre">project_pickers()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#behavior_data_visualizer.main.read_session_settings"><code class="docutils literal notranslate"><span class="pre">read_session_settings()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#behavior_data_visualizer.main.report_image"><code class="docutils literal notranslate"><span class="pre">report_image()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#behavior_data_visualizer.main.settings_options"><code class="docutils literal notranslate"><span class="pre">settings_options()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#behavior_data_visualizer.main.status_text"><code class="docutils literal notranslate"><span class="pre">status_text()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#behavior_data_visualizer.main.triggered_id"><code class="docutils literal notranslate"><span class="pre">triggered_id()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#behavior_data_visualizer.main.video_location"><code class="docutils literal notranslate"><span class="pre">video_location()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#behavior_data_visualizer.main.zoom_outputs"><code class="docutils literal notranslate"><span class="pre">zoom_outputs()</span></code></a></li>
 </ul>
 </li>

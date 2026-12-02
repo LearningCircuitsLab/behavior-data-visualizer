@@ -26,25 +26,37 @@ lecilab-behavior-analysis installed (`pip install -e .` in each repository).
 
 ## The data
 
-The data folder has one folder per project:
+A data folder has one folder per project:
 
 - `<project>/sessions/<mouse>/<mouse>.csv` (or `.csv.gz`): the trials of each mouse,
 - `<project>/<setup>/events.csv`: the events of each setup (box),
 - `<project>/videos/<mouse>/<mouse>_<task>_<YYYYMMDD_HHMMSS>.mp4`: the video of each session.
 
-The dashboard only reads this folder (the videos are sent from it), so any
-user who can read the data can run it, even from someone else's copy of the
-code.
+There can be **several data folders** with this structure, e.g. on the
+cluster `/storage/training_village` (current projects) and
+`/archive/training_village` (older ones). The dashboard shows a project list
+per data folder, each titled with its path: choose a project in one of them
+(the others are cleared). Everything else (the mice, their trials, settings,
+reports and videos) is read from the data folder of the chosen project.
 
-It is the folder of lecilab-behavior-analysis: the `LECILAB_DATA_PATH`
-environment variable if it is set, otherwise the folder of the computer
-(`lecilab_behavior_analysis.io.server.get_outpath`), otherwise
-`/storage/training_village` or `/archive/training_village`. The folder in use
-is shown under the dropdowns. For example, to look at a sample dataset:
+The data folders are, in this order and only those that exist:
+
+1. the folder of lecilab-behavior-analysis: the `LECILAB_DATA_PATH`
+   environment variable if it is set, otherwise the folder of the computer
+   (`lecilab_behavior_analysis.io.server.get_outpath`),
+2. `/storage/training_village`,
+3. `/archive/training_village`.
+
+The `BDV_DATA_PATHS` environment variable (folders separated by `:`) replaces
+this list. For example, to look at a sample dataset:
 
 ```bash
 LECILAB_DATA_PATH=tests/data/sample_data python behavior_data_visualizer/main.py
 ```
+
+The dashboard only reads the data folders (the videos are sent from them), so
+any user who can read the data can run it, even from someone else's copy of
+the code. The status page (`/status`) lists the data folders in use.
 
 ## What it shows
 

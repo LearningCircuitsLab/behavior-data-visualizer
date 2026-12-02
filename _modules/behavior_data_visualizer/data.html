@@ -37,7 +37,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=88b74a65"></script>
+    <script src="../../_static/documentation_options.js?v=20349515"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
@@ -381,11 +381,15 @@
 <span></span><span class="sd">"""</span>
 <span class="sd">Reading the data of the Training Village projects for the dashboard.</span>
 
-<span class="sd">The data folder has one folder per project, with the trials of each subject</span>
+<span class="sd">A data folder has one folder per project, with the trials of each subject</span>
 <span class="sd">in &lt;project&gt;/sessions/&lt;subject&gt;/&lt;subject&gt;.csv (or .csv.gz), the logs of</span>
 <span class="sd">each setup in &lt;project&gt;/&lt;setup&gt;/ and the videos in</span>
 <span class="sd">&lt;project&gt;/videos/&lt;subject&gt;/. It is read with lecilab_behavior_analysis, as</span>
 <span class="sd">the daily reports (village-report-generator) do.</span>
+
+<span class="sd">There can be several data folders (e.g. /storage and /archive on the</span>
+<span class="sd">cluster, with the same structure): see get_data_locations. The functions</span>
+<span class="sd">take the folder of the project (root); without it, the first data folder.</span>
 
 <span class="sd">The trials of the last subjects opened are kept in memory, shared by everyone</span>
 <span class="sd">using the dashboard (up to CACHE_GB, see cache.py), and read again when their</span>
@@ -394,7 +398,7 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Union</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lecilab_behavior_analysis.io.loading</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_project_logs</span><span class="p">,</span> <span class="n">load_project_trials</span>
@@ -402,10 +406,12 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">behavior_data_visualizer.cache</span><span class="w"> </span><span class="kn">import</span> <span class="n">SharedCache</span>
 
-<span class="c1"># folders tried, in order, when the one of lecilab_behavior_analysis (the</span>
-<span class="c1"># LECILAB_DATA_PATH environment variable or the folder of this computer)</span>
-<span class="c1"># does not exist</span>
+<span class="c1"># data folders, after the one of lecilab_behavior_analysis (the</span>
+<span class="c1"># LECILAB_DATA_PATH environment variable or the folder of this computer):</span>
+<span class="c1"># those that exist are used. The BDV_DATA_PATHS environment variable (folders</span>
+<span class="c1"># separated by ":") replaces this list.</span>
 <span class="n">FALLBACK_DATA_PATHS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"/storage/training_village"</span><span class="p">,</span> <span class="s2">"/archive/training_village"</span><span class="p">)</span>
+<span class="n">DATA_PATHS_VARIABLE</span> <span class="o">=</span> <span class="s2">"BDV_DATA_PATHS"</span>
 
 <span class="c1"># memory for the trials kept in memory (all users together), in GB: the</span>
 <span class="c1"># BDV_CACHE_GB environment variable, or 4</span>
@@ -418,30 +424,61 @@
 <span class="n">PERFORMANCE_WINDOW</span> <span class="o">=</span> <span class="mi">50</span>
 
 
+<div class="viewcode-block" id="get_data_locations">
+<a class="viewcode-back" href="../../api_index.html#behavior_data_visualizer.data.get_data_locations">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_data_locations</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Path</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The data folders, in order, without repeats: the folders of BDV_DATA_PATHS</span>
+<span class="sd">    if it is set, otherwise the one of lecilab_behavior_analysis and then</span>
+<span class="sd">    FALLBACK_DATA_PATHS. Only those that exist.</span>
+<span class="sd">    """</span>
+    <span class="n">variable</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">DATA_PATHS_VARIABLE</span><span class="p">)</span>
+    <span class="n">candidates</span> <span class="o">=</span> <span class="n">variable</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">pathsep</span><span class="p">)</span> <span class="k">if</span> <span class="n">variable</span> <span class="k">else</span> <span class="p">[</span><span class="n">get_outpath</span><span class="p">(),</span> <span class="o">*</span><span class="n">FALLBACK_DATA_PATHS</span><span class="p">]</span>
+    <span class="n">locations</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Path</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">candidate</span> <span class="ow">in</span> <span class="n">candidates</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">candidate</span> <span class="ow">and</span> <span class="n">Path</span><span class="p">(</span><span class="n">candidate</span><span class="p">)</span><span class="o">.</span><span class="n">is_dir</span><span class="p">():</span>
+            <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">candidate</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">path</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">locations</span><span class="p">:</span>
+                <span class="n">locations</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">locations</span></div>
+
+
+
 <div class="viewcode-block" id="get_data_path">
 <a class="viewcode-back" href="../../api_index.html#behavior_data_visualizer.data.get_data_path">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">get_data_path</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Path</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""Folder with the data of every project, or None if there is none."""</span>
-    <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="p">(</span><span class="n">get_outpath</span><span class="p">(),</span> <span class="o">*</span><span class="n">FALLBACK_DATA_PATHS</span><span class="p">):</span>
-        <span class="k">if</span> <span class="n">path</span> <span class="ow">and</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">is_dir</span><span class="p">():</span>
-            <span class="k">return</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
-    <span class="k">return</span> <span class="kc">None</span></div>
+<span class="w">    </span><span class="sd">"""The first data folder, or None if there is none."""</span>
+    <span class="n">locations</span> <span class="o">=</span> <span class="n">get_data_locations</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">locations</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">locations</span> <span class="k">else</span> <span class="kc">None</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_root</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Path</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The data folder to use: root, or the first data folder."""</span>
+    <span class="k">return</span> <span class="n">Path</span><span class="p">(</span><span class="n">root</span><span class="p">)</span> <span class="k">if</span> <span class="n">root</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">get_data_path</span><span class="p">()</span>
+
+
+<div class="viewcode-block" id="is_data_location">
+<a class="viewcode-back" href="../../api_index.html#behavior_data_visualizer.data.is_data_location">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">is_data_location</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether root is one of the data folders (only those are read and served)."""</span>
+    <span class="k">return</span> <span class="n">Path</span><span class="p">(</span><span class="n">root</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span> <span class="ow">in</span> <span class="n">get_data_locations</span><span class="p">()</span></div>
 
 
 
 <div class="viewcode-block" id="get_list_of_projects">
 <a class="viewcode-back" href="../../api_index.html#behavior_data_visualizer.data.get_list_of_projects">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">get_list_of_projects</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""Projects of the data folder: its folders with a sessions folder."""</span>
-    <span class="n">root</span> <span class="o">=</span> <span class="n">get_data_path</span><span class="p">()</span>
-    <span class="k">if</span> <span class="n">root</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_list_of_projects</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Projects of a data folder: its folders with a sessions folder."""</span>
+    <span class="n">root</span> <span class="o">=</span> <span class="n">_root</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">root</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">root</span><span class="o">.</span><span class="n">is_dir</span><span class="p">():</span>
         <span class="k">return</span> <span class="p">[]</span>
     <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">root</span><span class="o">.</span><span class="n">iterdir</span><span class="p">()</span> <span class="k">if</span> <span class="p">(</span><span class="n">p</span> <span class="o">/</span> <span class="s2">"sessions"</span><span class="p">)</span><span class="o">.</span><span class="n">is_dir</span><span class="p">())</span></div>
 
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">get_list_of_mice</span><span class="p">(</span><span class="n">project_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-    <span class="n">root</span> <span class="o">=</span> <span class="n">get_data_path</span><span class="p">()</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_list_of_mice</span><span class="p">(</span><span class="n">project_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">root</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+    <span class="n">root</span> <span class="o">=</span> <span class="n">_root</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">root</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">project_name</span><span class="p">:</span>
         <span class="k">return</span> <span class="p">[]</span>
     <span class="n">sessions</span> <span class="o">=</span> <span class="n">root</span> <span class="o">/</span> <span class="n">project_name</span> <span class="o">/</span> <span class="s2">"sessions"</span>
@@ -452,9 +489,9 @@
 
 <div class="viewcode-block" id="trials_file">
 <a class="viewcode-back" href="../../api_index.html#behavior_data_visualizer.data.trials_file">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">trials_file</span><span class="p">(</span><span class="n">project_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">mouse_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Path</span><span class="p">]:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">trials_file</span><span class="p">(</span><span class="n">project_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">mouse_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">root</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Path</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""&lt;subject&gt;.csv of a subject, or &lt;subject&gt;.csv.gz if there is no .csv."""</span>
-    <span class="n">root</span> <span class="o">=</span> <span class="n">get_data_path</span><span class="p">()</span>
+    <span class="n">root</span> <span class="o">=</span> <span class="n">_root</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">root</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">return</span> <span class="kc">None</span>
     <span class="n">path</span> <span class="o">=</span> <span class="n">root</span> <span class="o">/</span> <span class="n">project_name</span> <span class="o">/</span> <span class="s2">"sessions"</span> <span class="o">/</span> <span class="n">mouse_name</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">mouse_name</span><span class="si">}</span><span class="s2">.csv"</span>
@@ -471,19 +508,19 @@
 
 <div class="viewcode-block" id="load_mouse_data">
 <a class="viewcode-back" href="../../api_index.html#behavior_data_visualizer.data.load_mouse_data">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">load_mouse_data</span><span class="p">(</span><span class="n">project_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">mouse_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">load_mouse_data</span><span class="p">(</span><span class="n">project_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">mouse_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">root</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Trials of a subject, prepared for analysis (preprocessing.prepare, with</span>
 <span class="sd">    year_month_day, total_trial...), and its performance through trials</span>
 <span class="sd">    (performance_w). Empty if there are none. Do not modify it: it is shared</span>
 <span class="sd">    by every callback (copy it first).</span>
 <span class="sd">    """</span>
-    <span class="n">path</span> <span class="o">=</span> <span class="n">trials_file</span><span class="p">(</span><span class="n">project_name</span><span class="p">,</span> <span class="n">mouse_name</span><span class="p">)</span>
+    <span class="n">root</span> <span class="o">=</span> <span class="n">_root</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="n">trials_file</span><span class="p">(</span><span class="n">project_name</span><span class="p">,</span> <span class="n">mouse_name</span><span class="p">,</span> <span class="n">root</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">path</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">()</span>
-    <span class="n">root</span> <span class="o">=</span> <span class="n">get_data_path</span><span class="p">()</span>
     <span class="k">return</span> <span class="n">MICE</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
-        <span class="p">(</span><span class="n">project_name</span><span class="p">,</span> <span class="n">mouse_name</span><span class="p">),</span>
+        <span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">root</span><span class="p">),</span> <span class="n">project_name</span><span class="p">,</span> <span class="n">mouse_name</span><span class="p">),</span>
         <span class="n">_modified</span><span class="p">(</span><span class="n">path</span><span class="p">),</span>
         <span class="k">lambda</span><span class="p">:</span> <span class="n">load_project_trials</span><span class="p">(</span><span class="n">project_name</span><span class="p">,</span> <span class="p">[</span><span class="n">mouse_name</span><span class="p">],</span> <span class="n">root</span><span class="o">=</span><span class="n">root</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="n">PERFORMANCE_WINDOW</span><span class="p">),</span>
     <span class="p">)</span></div>
@@ -492,9 +529,9 @@
 
 <div class="viewcode-block" id="load_events">
 <a class="viewcode-back" href="../../api_index.html#behavior_data_visualizer.data.load_events">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">load_events</span><span class="p">(</span><span class="n">project_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">]:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">load_events</span><span class="p">(</span><span class="n">project_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">root</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Events of every setup of a project (None if there are none). Do not modify it."""</span>
-    <span class="n">root</span> <span class="o">=</span> <span class="n">get_data_path</span><span class="p">()</span>
+    <span class="n">root</span> <span class="o">=</span> <span class="n">_root</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">root</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">return</span> <span class="kc">None</span>
     <span class="n">folder</span> <span class="o">=</span> <span class="n">root</span> <span class="o">/</span> <span class="n">project_name</span>
@@ -504,17 +541,17 @@
         <span class="n">events</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">load_project_logs</span><span class="p">(</span><span class="n">project_name</span><span class="p">,</span> <span class="n">root</span><span class="o">=</span><span class="n">root</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">events</span>
 
-    <span class="k">return</span> <span class="n">EVENTS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">project_name</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">_modified</span><span class="p">(</span><span class="n">f</span><span class="p">)</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">files</span><span class="p">),</span> <span class="n">read</span><span class="p">)</span></div>
+    <span class="k">return</span> <span class="n">EVENTS</span><span class="o">.</span><span class="n">get</span><span class="p">((</span><span class="nb">str</span><span class="p">(</span><span class="n">root</span><span class="p">),</span> <span class="n">project_name</span><span class="p">),</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">_modified</span><span class="p">(</span><span class="n">f</span><span class="p">)</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">files</span><span class="p">),</span> <span class="n">read</span><span class="p">)</span></div>
 
 
 
 <div class="viewcode-block" id="summary_files">
 <a class="viewcode-back" href="../../api_index.html#behavior_data_visualizer.data.summary_files">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">summary_files</span><span class="p">(</span><span class="n">project_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Path</span><span class="p">]:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">summary_files</span><span class="p">(</span><span class="n">project_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">root</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Path</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""The sessions_summary.csv of every setup of a project (lecilab_behavior_analysis.io.loading.find_setups)."""</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">lecilab_behavior_analysis.io.loading</span><span class="w"> </span><span class="kn">import</span> <span class="n">find_setups</span>
 
-    <span class="n">root</span> <span class="o">=</span> <span class="n">get_data_path</span><span class="p">()</span>
+    <span class="n">root</span> <span class="o">=</span> <span class="n">_root</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">root</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">return</span> <span class="p">[]</span>
     <span class="k">return</span> <span class="p">[</span><span class="n">root</span> <span class="o">/</span> <span class="n">project_name</span> <span class="o">/</span> <span class="n">setup</span> <span class="o">/</span> <span class="s2">"sessions_summary.csv"</span> <span class="k">for</span> <span class="n">setup</span> <span class="ow">in</span> <span class="n">find_setups</span><span class="p">(</span><span class="n">project_name</span><span class="p">,</span> <span class="n">root</span><span class="p">)]</span></div>
@@ -523,7 +560,7 @@
 
 <div class="viewcode-block" id="load_session_settings">
 <a class="viewcode-back" href="../../api_index.html#behavior_data_visualizer.data.load_session_settings">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">load_session_settings</span><span class="p">(</span><span class="n">project_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">mouse_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">load_session_settings</span><span class="p">(</span><span class="n">project_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">mouse_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">root</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    The settings of every session of a mouse: one row per session (date,</span>
 <span class="sd">    subject, task and one column per setting), read from the sessions</span>
@@ -532,7 +569,8 @@
 <span class="sd">    """</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">lecilab_behavior_analysis.io.settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">session_settings_table</span>
 
-    <span class="n">files</span> <span class="o">=</span> <span class="p">[</span><span class="n">f</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">summary_files</span><span class="p">(</span><span class="n">project_name</span><span class="p">)</span> <span class="k">if</span> <span class="n">f</span><span class="o">.</span><span class="n">exists</span><span class="p">()]</span>
+    <span class="n">root</span> <span class="o">=</span> <span class="n">_root</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
+    <span class="n">files</span> <span class="o">=</span> <span class="p">[</span><span class="n">f</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">summary_files</span><span class="p">(</span><span class="n">project_name</span><span class="p">,</span> <span class="n">root</span><span class="p">)</span> <span class="k">if</span> <span class="n">f</span><span class="o">.</span><span class="n">exists</span><span class="p">()]</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">read</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
         <span class="n">frames</span> <span class="o">=</span> <span class="p">[]</span>
@@ -544,7 +582,7 @@
         <span class="n">summary</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span><span class="n">frames</span><span class="p">,</span> <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">if</span> <span class="n">frames</span> <span class="k">else</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">()</span>
         <span class="k">return</span> <span class="n">session_settings_table</span><span class="p">(</span><span class="n">summary</span><span class="p">)</span>
 
-    <span class="n">table</span> <span class="o">=</span> <span class="n">SETTINGS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">project_name</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">((</span><span class="nb">str</span><span class="p">(</span><span class="n">f</span><span class="p">),</span> <span class="n">_modified</span><span class="p">(</span><span class="n">f</span><span class="p">))</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">files</span><span class="p">),</span> <span class="n">read</span><span class="p">)</span>
+    <span class="n">table</span> <span class="o">=</span> <span class="n">SETTINGS</span><span class="o">.</span><span class="n">get</span><span class="p">((</span><span class="nb">str</span><span class="p">(</span><span class="n">root</span><span class="p">),</span> <span class="n">project_name</span><span class="p">),</span> <span class="nb">tuple</span><span class="p">((</span><span class="nb">str</span><span class="p">(</span><span class="n">f</span><span class="p">),</span> <span class="n">_modified</span><span class="p">(</span><span class="n">f</span><span class="p">))</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">files</span><span class="p">),</span> <span class="n">read</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">table</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">table</span>
     <span class="k">return</span> <span class="n">table</span><span class="p">[</span><span class="n">table</span><span class="p">[</span><span class="s2">"subject"</span><span class="p">]</span> <span class="o">==</span> <span class="n">mouse_name</span><span class="p">]</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
@@ -597,12 +635,14 @@
 
 <div class="viewcode-block" id="video_path">
 <a class="viewcode-back" href="../../api_index.html#behavior_data_visualizer.data.video_path">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">video_path</span><span class="p">(</span><span class="n">project_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">mouse_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">task</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">session_date</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Path</span><span class="p">]:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">video_path</span><span class="p">(</span>
+    <span class="n">project_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">mouse_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">task</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">session_date</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">root</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Path</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Video of a session: &lt;project&gt;/videos/&lt;subject&gt;/&lt;subject&gt;_&lt;task&gt;_&lt;YYYYMMDD_HHMMSS&gt;.mp4.</span>
 <span class="sd">    session_date is the date of the session (YYYY-MM-DD HH:MM:SS).</span>
 <span class="sd">    """</span>
-    <span class="n">root</span> <span class="o">=</span> <span class="n">get_data_path</span><span class="p">()</span>
+    <span class="n">root</span> <span class="o">=</span> <span class="n">_root</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">root</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">return</span> <span class="kc">None</span>
     <span class="n">stamp</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">session_date</span><span class="p">)</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%Y%m</span><span class="si">%d</span><span class="s2">_%H%M%S"</span><span class="p">)</span>
@@ -612,14 +652,19 @@
 
 <div class="viewcode-block" id="video_folder">
 <a class="viewcode-back" href="../../api_index.html#behavior_data_visualizer.data.video_folder">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">video_folder</span><span class="p">(</span><span class="n">project_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">mouse_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Path</span><span class="p">]:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">video_folder</span><span class="p">(</span><span class="n">project_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">mouse_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">root</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Path</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Folder with the videos of a mouse (&lt;project&gt;/videos/&lt;mouse&gt;), or None if</span>
-<span class="sd">    the project or the mouse is not one of the data folder (so that only</span>
-<span class="sd">    videos of the data folder can be sent).</span>
+<span class="sd">    the folder is not a data folder, or the project or the mouse is not one of</span>
+<span class="sd">    it (so that only videos of the data folders can be sent).</span>
 <span class="sd">    """</span>
-    <span class="n">root</span> <span class="o">=</span> <span class="n">get_data_path</span><span class="p">()</span>
-    <span class="k">if</span> <span class="n">root</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">project_name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">get_list_of_projects</span><span class="p">()</span> <span class="ow">or</span> <span class="n">mouse_name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">get_list_of_mice</span><span class="p">(</span><span class="n">project_name</span><span class="p">):</span>
+    <span class="n">root</span> <span class="o">=</span> <span class="n">_root</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="n">root</span> <span class="ow">is</span> <span class="kc">None</span>
+        <span class="ow">or</span> <span class="ow">not</span> <span class="n">is_data_location</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
+        <span class="ow">or</span> <span class="n">project_name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">get_list_of_projects</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
+        <span class="ow">or</span> <span class="n">mouse_name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">get_list_of_mice</span><span class="p">(</span><span class="n">project_name</span><span class="p">,</span> <span class="n">root</span><span class="p">)</span>
+    <span class="p">):</span>
         <span class="k">return</span> <span class="kc">None</span>
     <span class="n">folder</span> <span class="o">=</span> <span class="n">root</span> <span class="o">/</span> <span class="n">project_name</span> <span class="o">/</span> <span class="s2">"videos"</span> <span class="o">/</span> <span class="n">mouse_name</span>
     <span class="k">return</span> <span class="n">folder</span> <span class="k">if</span> <span class="n">folder</span><span class="o">.</span><span class="n">is_dir</span><span class="p">()</span> <span class="k">else</span> <span class="kc">None</span></div>
