@@ -1,6 +1,7 @@
 """Several data folders (e.g. /storage and /archive on the cluster), with the same structure."""
 
 import shutil
+from pathlib import Path
 
 import pytest
 
@@ -51,8 +52,22 @@ def test_a_dropdown_per_data_folder_with_its_title(two_locations):
         data.get_list_of_projects(storage),
         ["archived_project", VISUAL_COT[0]],
     ]
-    titles = [str(c.children) for c in main.project_pickers(data.get_data_locations()) if hasattr(c, "children")]
-    assert f"Projects in {storage}" in titles and f"Projects in {archive}" in titles
+    pickers = main.project_pickers(data.get_data_locations())
+    titles = [c for c in pickers if isinstance(getattr(c, "children", None), str)]
+    # the top folder of each (as "/storage" and "/archive" on the cluster), the full path when hovering
+    assert [(t.children, t.title) for t in titles] == [
+        (f"Projects in /{storage.parts[1]}", str(storage)),
+        (f"Projects in /{archive.parts[1]}", str(archive)),
+    ]
+
+
+def test_location_names():
+    storage, archive = Path("/storage/training_village"), Path("/archive/training_village")
+    assert main.location_name(storage, [storage, archive]) == "/storage"
+    assert main.location_name(archive, [storage, archive]) == "/archive"
+    # two data folders under the same top folder: their full paths
+    other = Path("/storage/old_village")
+    assert main.location_name(other, [storage, other]) == "/storage/old_village"
 
 
 def test_choosing_a_project_clears_the_other_dropdowns(two_locations):

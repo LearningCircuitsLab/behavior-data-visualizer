@@ -568,14 +568,14 @@ def zoom_outputs(source, zoom, day_df):
 
 
 def project_pickers(locations) -> list:
-    """A project dropdown per data folder, with its path as title."""
+    """A project dropdown per data folder, titled with its top folder (its full path when hovering)."""
     if not locations:
         return [html.Div("No data folder found", style=SMALL_TEXT)]
     pickers = []
     for index, location in enumerate(locations):
         projects = data.get_list_of_projects(location)
         pickers += [
-            html.Div(f"Projects in {location}", style=LOCATION_TITLE),
+            html.Div(f"Projects in {location_name(location, locations)}", title=str(location), style=LOCATION_TITLE),
             dcc.Dropdown(
                 id={"type": "projects-dropdown", "index": index},
                 options=[{"label": p, "value": p} for p in projects],
@@ -584,6 +584,16 @@ def project_pickers(locations) -> list:
             ),
         ]
     return pickers
+
+
+def location_name(location, locations) -> str:
+    """
+    The top folder of a data folder ("/storage" for /storage/training_village),
+    or its full path if another data folder is under the same top folder.
+    """
+    top = Path(location).anchor + Path(location).parts[1] if len(Path(location).parts) > 1 else str(location)
+    shared = [other for other in locations if Path(other).parts[:2] == Path(location).parts[:2]]
+    return top if len(shared) == 1 else str(location)
 
 
 def chosen_project(trigger, values, locations) -> tuple:
