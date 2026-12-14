@@ -8,7 +8,7 @@ from pathlib import Path
 import dash
 import pytest
 
-from behavior_data_visualizer import data, main
+from behavior_data_visualizer import data, figures, main
 from tests.conftest import LOCATION, SAMPLE_DATA, VISUAL_COT
 
 
@@ -67,12 +67,14 @@ def test_load_mouse(app):
 
 def test_day_view(app):
     loaded = {"project": LOCATION[0], "mouse": LOCATION[1]}
-    calendar, text, performance, psychometric, trials, session_button, history_button = callback(
+    calendar, text, performance, psychometric, tones, trials, session_button, history_button = callback(
         app, "reactive-calendar.figure"
     )("2026-11-09", loaded)
     assert text.startswith("NUO077, 2026-11-09")
     assert len(calendar.layout.shapes) == 1
     assert len(performance.data) == 1 and len(psychometric.data) == 2
+    shown = tones.layout.title.text or tones.layout.annotations[0].text  # the plot, or why there is none
+    assert shown.startswith("Choices by tones")
     assert trials.layout.title.text.startswith("Trial by trial")
     assert session_button == "Session report of 2026-11-09"
     assert history_button == "Training history up to 2026-11-09"
@@ -227,3 +229,12 @@ def test_script_uses_the_package_of_its_folder(tmp_path):
     )
     assert result.returncode == 0, result.stderr
     assert "behavior-explorer" in result.stdout
+
+
+def test_tones_figure(sample_data):
+    df = data.load_mouse_data(*VISUAL_COT)
+    fig = figures.tones_figure(df)
+    if fig.data:  # enough hard cloud-of-tones trials in the sample data
+        assert [trace.name for trace in fig.data] == ["Low tones", "High tones"]
+    else:
+        assert "not enough" in fig.layout.annotations[0].text

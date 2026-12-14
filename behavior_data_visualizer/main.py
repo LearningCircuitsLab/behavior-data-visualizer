@@ -174,10 +174,11 @@ def app_builder():
                             ),
                             html.Div(
                                 [
-                                    dcc.Graph(id="single-mouse-performance", style={"width": "35%"}),
-                                    dcc.Graph(id="single-mouse-psychometric", style={"width": "30%"}),
+                                    dcc.Graph(id="single-mouse-performance", style={"width": "30%"}),
+                                    dcc.Graph(id="single-mouse-psychometric", style={"width": "25%"}),
+                                    dcc.Graph(id="single-mouse-tones", style={"width": "18%"}),
                                     html.Div(
-                                        id="single-mouse-video", style={"width": "35%", "word-break": "break-all"}
+                                        id="single-mouse-video", style={"width": "27%", "word-break": "break-all"}
                                     ),
                                 ],
                                 style=ROW,
@@ -368,6 +369,7 @@ def app_builder():
         dash.Output("single-mouse-text", "children"),
         dash.Output("single-mouse-performance", "figure"),
         dash.Output("single-mouse-psychometric", "figure"),
+        dash.Output("single-mouse-tones", "figure"),
         dash.Output("trial-by-trial", "figure"),
         dash.Output("session-report-button", "children"),
         dash.Output("training-history-button", "children"),
@@ -383,6 +385,7 @@ def app_builder():
                 empty,
                 empty,
                 empty,
+                empty,
                 "Session report",
                 "Training history",
             )
@@ -393,6 +396,7 @@ def app_builder():
             day_text(day_df, loaded["mouse"], day),
             figures.performance_figure(day_df),
             figures.psychometric_figure(day_df),
+            figures.tones_figure(df, day),
             figures.trial_by_trial_figure(day_df),
             f"Session report of {day}",
             f"Training history up to {day}",

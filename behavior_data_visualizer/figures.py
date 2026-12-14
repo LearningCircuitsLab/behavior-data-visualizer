@@ -18,6 +18,7 @@ from lecilab_behavior_analysis.metrics.choices import (
     two_sided_bin_edges,
 )
 from lecilab_behavior_analysis.metrics.performance import get_performance_through_trials
+from lecilab_behavior_analysis.metrics.sound import choices_by_tone_counts
 from lecilab_behavior_analysis.metrics.trial_events import (
     side_and_difficulty_to_numeric,
     transform_side_choice_to_numeric,
@@ -449,6 +450,58 @@ def psychometric_figure(day_df: pd.DataFrame, title: Optional[str] = None) -> go
         plot_bgcolor="white",
         margin={"l": 50, "r": 10, "t": 70 if title else 40, "b": 50},
         title={"text": title, "font": {"size": 13}} if title else None,
+    )
+    return fig
+
+
+TONE_COLORS = {"low": "#1f77b4", "high": "#d62728"}  # as lecilab's reports (tab:blue, tab:red)
+
+
+def tones_figure(df: pd.DataFrame, day: Optional[str] = None) -> go.Figure:
+    """
+    % of left choices from the trials with the fewest to the most low tones,
+    and the same for the high tones, in all the hard cloud-of-tones trials of
+    the mouse until day (all if None). A flat line: that kind of tones is not used.
+    """
+    if day is not None and "year_month_day" in df.columns:
+        df = df[df["year_month_day"].astype(str) <= str(day)]
+    needed = {"stimulus_modality", "difficulty", "correct_side", "first_choice", "auditory_real_statistics"}
+    table = choices_by_tone_counts(df) if needed <= set(df.columns) else pd.DataFrame()
+    if table.empty:
+        return empty_figure("Choices by tones: not enough hard cloud-of-tones trials")
+    fig = go.Figure()
+    for tones, line_color in TONE_COLORS.items():
+        rows = table[table["tones"] == tones].sort_values("group")
+        fig.add_trace(
+            go.Scatter(
+                x=rows["group"],
+                y=rows["left"],
+                mode="lines+markers",
+                name=f"{tones.capitalize()} tones",
+                line={"color": line_color},
+                customdata=np.c_[rows["tones_mean"], rows["trials"]],
+                hovertemplate="%{customdata[0]:.1f} tones on average<br>%{y:.1f}% left<br>"
+                "%{customdata[1]} trials<extra></extra>",
+            )
+        )
+    n_groups = int(table["group"].max()) + 1
+    fig.add_hline(y=50, line={"color": "#999", "dash": "dash", "width": 1})
+    fig.update_xaxes(
+        tickvals=[0, (n_groups - 1) / 2, n_groups - 1],
+        ticktext=["Fewest", "Usual", "Most"],
+        title_text="Number of tones",
+        gridcolor="#eee",
+    )
+    fig.update_yaxes(title_text="Left choices (%)", gridcolor="#eee")
+    trials = int(table["trials"].sum() / 2)
+    fig.update_layout(
+        plot_bgcolor="white",
+        margin={"l": 50, "r": 10, "t": 60, "b": 50},
+        title={
+            "text": f"Choices by tones<br><sup>{trials} hard trials{' until ' + str(day) if day else ''}</sup>",
+            "font": {"size": 13},
+        },
+        legend={"orientation": "h", "y": -0.3},
     )
     return fig
 
